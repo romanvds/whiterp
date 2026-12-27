@@ -1,0 +1,14 @@
+# Third-Party Notices
+
+WhiteRP is built on the Sandbox gamemode by Facepunch, under the MIT License (see LICENSE).
+
+## Sounds
+
+The Sandbox gamemode comes with sounds that may not be redistributed (Envato Elements).
+WhiteRP ships none of the sounds of the Sandbox gamemode. Its sounds are either:
+- played from the files that come with s&box itself, and not included here;
+- made for WhiteRP by a script (the files named whiterp_*).
+
+## Map
+
+The default map, RP Rockford (emrald.rockford, credits: Statua), is not included. s&box downloads it from its own page.

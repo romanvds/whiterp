@@ -1,0 +1,130 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = 
+	{
+		_class = "RootNode"
+		children = 
+		[
+			{
+				_class = "MaterialGroupList"
+				children = 
+				[
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = 
+						[
+							{
+								from = "black.vmat"
+								to = "models/whiterp/black.vmat"
+							},
+							{
+								from = "body.vmat"
+								to = "models/whiterp/body.vmat"
+							},
+							{
+								from = "gold.vmat"
+								to = "models/whiterp/gold.vmat"
+							},
+							{
+								from = "led.vmat"
+								to = "models/whiterp/led.vmat"
+							},
+							{
+								from = "note.vmat"
+								to = "models/whiterp/note.vmat"
+							},
+							{
+								from = "note_edge.vmat"
+								to = "models/whiterp/note_edge.vmat"
+							},
+							{
+								from = "rubber.vmat"
+								to = "models/whiterp/rubber.vmat"
+							},
+							{
+								from = "screen.vmat"
+								to = "models/whiterp/screen.vmat"
+							},
+							{
+								from = "steel.vmat"
+								to = "models/whiterp/steel.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = ""
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = 
+				[
+					{
+						_class = "RenderMeshFile"
+						name = "mesh"
+						filename = "models/whiterp/money_printer.obj"
+						import_translation = [ 0.0, 0.0, 0.0 ]
+						import_rotation = [ 0.0, 0.0, 0.0 ]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = 
+						{
+							exclude_by_default = false
+							exception_list = [  ]
+						}
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = 
+				[
+					{
+						_class = "PhysicsShapeBox"
+						parent_bone = ""
+						surface_prop = "metal"
+						collision_tags = "solid"
+						origin = [ -1.000, 0.000, 4.400 ]
+						angles = [ 0.0, 0.0, 0.0 ]
+						dimensions = [ 20.000, 25.000, 8.800 ]
+					},
+					{
+						_class = "PhysicsShapeBox"
+						parent_bone = ""
+						surface_prop = "metal"
+						collision_tags = "solid"
+						origin = [ -6.500, 0.000, 13.000 ]
+						angles = [ 0.0, 0.0, 0.0 ]
+						dimensions = [ 7.600, 24.000, 8.600 ]
+					},
+					{
+						_class = "PhysicsShapeBox"
+						parent_bone = ""
+						surface_prop = "metal"
+						collision_tags = "solid"
+						origin = [ 11.200, -2.500, 3.200 ]
+						angles = [ 0.0, 0.0, 0.0 ]
+						dimensions = [ 8.000, 14.500, 3.000 ]
+					},
+				]
+			},
+			{
+				_class = "PhysicsBodyMarkupList"
+				children = 
+				[
+					{
+						_class = "PhysicsBodyMarkup"
+						target_body = ""
+						mass_override = 45.0
+					},
+				]
+			},
+		]
+		model_archetype = "physics_prop"
+		primary_associated_entity = "prop_physics"
+		anim_graph_name = ""
+	}
+}

@@ -1,0 +1,56 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="city scroll">
+	<div class="column">
+		<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+			<label class="text">@RPInterface.L( RPInterface.Config.HelpText )</label>
+		</div>
+		@if ( RPAdmin.Can( RPInterface.Me, "reload" ) && RPFiles.Errors.Count > 0 )
+		{
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading" style="color: @RPInterface.Config.HealthColor">@RPInterface.L( "ui_errors" )</label>
+				@foreach ( var error in RPFiles.Errors )
+				{
+					<label class="text">@error</label>
+				}
+			</div>
+		}
+		<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+			<label class="heading">@RPInterface.L( "ui_keys" )</label>
+			@foreach ( var (action, text) in Keys )
+			{
+				<div class="command"><label class="key">@RPInterface.Key( action )</label><label class="text">@RPInterface.L( text )</label></div>
+			}
+		</div>
+	</div>
+	<div class="column wide">
+		@foreach ( var group in WhiteRP.Commands.Where( x => string.IsNullOrEmpty( x.Permission ) || RPAdmin.Can( RPInterface.Me, x.Permission ) ).GroupBy( x => x.Category ) )
+		{
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading">@RPInterface.L( group.Key )</label>
+				@foreach ( var command in group )
+				{
+					<div class="command">
+						<label class="usage" style="color: @RPInterface.Config.AccentColor">@Usage( command )</label>
+						<label class="text">@RPInterface.L( command.Help )</label>
+					</div>
+				}
+			</div>
+		}
+	</div>
+</root>
+
+@code
+{
+	static readonly (string, string)[] Keys =
+	{
+		("RpMenu", "Open the menu"), ("RpActions", "Actions: door, targeted player or yourself"), ("RpLock", "Lock the targeted door"),
+		("RpHelp", "This help"), ("RpYes", "Vote yes"), ("RpNo", "Vote no"), ("Score", "Player list"),
+		("Use", "Use an object, pick up money"), ("Drop", "Drop your weapon"), ("SpawnMenu", "Build")
+	};
+	static string Usage( RPCommand command ) => $"/{command.Name} " + string.Join( " ", command.Usage.Split( ' ' ).Select( x => RPInterface.L( x ) ) );
+	protected override int BuildHash() => HashCode.Combine( WhiteRP.Revision, RPFiles.Errors.Count, RPInterface.Me?.RPRankName );
+}

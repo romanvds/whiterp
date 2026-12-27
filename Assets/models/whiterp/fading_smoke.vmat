@@ -1,0 +1,16 @@
+Layer0
+{
+	shader "standard.shader"
+	F_TRANSLUCENT 1
+	F_RENDER_BACKFACES 1
+	TextureTranslucency "models/whiterp/textures/fading_smoke.png"
+	g_flOpacityScale "1.000"
+	g_flModelTintAmount "0.000"
+	g_vColorTint "[0.3 0.31 0.33 0.000000]"
+	TextureColor "models/whiterp/textures/body.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[1.000 1.000 1.000 0.000000]"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	g_flMetalness "0.000"
+	g_vTexCoordScale "[1.000 1.000]"
+}

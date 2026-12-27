@@ -1,0 +1,6 @@
+// The food. Energy: hunger given back, out of 100.
+// Hunger is set in whiterp_config/settings.csx: HungerMod, HungerNeedsCook, HungerSpeed
+
+WhiteRP.CreateFood( "Can of cola", new RPFood { Model = "models/sbox/kitchen/cola_can/cola_can.vmdl", Energy = 10, Price = 15, Category = "Drinks" } );
+WhiteRP.CreateFood( "Canned food", new RPFood { Model = "models/sbox/kitchen/packaged_food/can_long.vmdl", Energy = 25, Price = 30, Category = "Meals" } );
+WhiteRP.CreateFood( "Watermelon", new RPFood { Model = "models/sbox/home/watermelon/watermelon.vmdl", Energy = 60, Price = 35, Category = "Meals", Allowed = new() { "cook" } } );

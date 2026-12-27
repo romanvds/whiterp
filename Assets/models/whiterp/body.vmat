@@ -1,0 +1,13 @@
+Layer0
+{
+	shader "standard.shader"
+
+	g_flModelTintAmount "1.000"
+	g_vColorTint "[0.23 0.245 0.27 0.000000]"
+	TextureColor "models/whiterp/textures/body.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.420 0.420 0.420 0.000000]"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	g_flMetalness "0.250"
+	g_vTexCoordScale "[1.000 1.000]"
+}

@@ -1,0 +1,49 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shade">
+	<div class="window prompt" style="background-color: @RPInterface.Config.PanelColor">
+		<label class="heading">@Question.Title</label>
+		@if ( Question.Choices is not null )
+		{
+			<div class="choices">
+				@foreach ( var choice in Question.Choices )
+				{
+					<div class="button" onclick=@( () => Finish( choice.Value ) )><label>@choice.Label</label></div>
+				}
+			</div>
+		}
+		else
+		{
+			<TextEntry @ref="Entry" class="entry @( Question.Long ? "long" : "" )" Placeholder=@Question.Placeholder Multiline=@Question.Long MaxLength=@( Question.Long ? RPLetter.MaxLength : 200 ) onsubmit=@( () => Finish( Entry.Text ) ) />
+		}
+		<div class="buttons">
+			<div class="button" onclick=@( () => RPInterface.CloseQuestion() )><label>@RPInterface.L( "ui_cancel" )</label></div>
+			@if ( Question.Choices is null )
+			{
+				<div class="button main" style="background-color: @RPInterface.Config.AccentColor" onclick=@( () => Finish( Entry.Text ) )><label>@RPInterface.L( "ui_send" )</label></div>
+			}
+		</div>
+	</div>
+</root>
+
+@code
+{
+	[Parameter] public RPInterface.Prompt Question { get; set; }
+	TextEntry Entry { get; set; }
+
+	protected override void OnAfterTreeRender( bool firstTime )
+	{
+		if ( firstTime ) Entry?.Focus();
+	}
+
+	void Finish( string text )
+	{
+		if ( string.IsNullOrWhiteSpace( text ) ) return;
+		var done = Question.Done;
+		RPInterface.CloseQuestion();
+		done?.Invoke( text.Trim() );
+	}
+}

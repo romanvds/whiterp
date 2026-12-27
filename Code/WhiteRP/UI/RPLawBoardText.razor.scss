@@ -1,0 +1,14 @@
+// A panel in the world is drawn twice as big: the surface here is 490 x 510
+RPLawBoardText
+{
+	width: 100%; height: 100%; flex-direction: column; padding: 22px 27px; gap: 11px; overflow: hidden;
+	font-family: Roboto; font-size: 22px; color: #eee9da;
+
+	.title { font-size: 36px; font-weight: 800; justify-content: center; text-align: center; flex-shrink: 0; }
+	.line { height: 2px; background-color: rgba( 238, 233, 218, 0.55 ); flex-shrink: 0; margin-bottom: 4px; }
+	.law { gap: 10px; align-items: flex-start; flex-shrink: 0; }
+	.number { font-weight: 800; color: #e2b04f; flex-shrink: 0; }
+	.text { white-space: normal; flex-grow: 1; flex-shrink: 1; min-width: 0px; }
+	&.small { font-size: 17px; gap: 7px; .title { font-size: 29px; } }
+	&.tiny { font-size: 12px; gap: 5px; padding: 15px 20px; .title { font-size: 23px; } }
+}

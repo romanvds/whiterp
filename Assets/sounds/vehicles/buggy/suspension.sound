@@ -1,0 +1,58 @@
+{
+  "UI": false,
+  "Volume": "0.699999988",
+  "Pitch": "0.6 0.8",
+  "Decibels": 70,
+  "SelectionMode": "Random",
+  "Sounds": [
+    "sounds/physics/phys-impact-metal-spring-001.vsnd",
+    "sounds/physics/phys-impact-metal-spring-002.vsnd",
+    "sounds/physics/phys-impact-metal-spring-003.vsnd",
+    "sounds/physics/phys-impact-metal-spring-004.vsnd"
+  ],
+  "OcclusionEnabled": true,
+  "Occlusion": true,
+  "ReverbEnabled": true,
+  "Reflections": true,
+  "AirAbsorption": true,
+  "Transmission": true,
+  "OcclusionRadius": 64,
+  "DistanceAttenuation": true,
+  "Distance": 5000,
+  "Falloff": [
+    {
+      "x": 0,
+      "y": 1,
+      "in": 3.1415927,
+      "out": -3.1415927,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 0.1109375,
+      "y": 0.42532486,
+      "in": 3.4901452,
+      "out": -3.4901452,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 0.3046875,
+      "y": 0.10261375,
+      "in": 0.04153157,
+      "out": -0.04153157,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "in": -0,
+      "out": -0,
+      "mode": "Mirrored"
+    }
+  ],
+  "DefaultMixer": {
+    "Name": "unknown",
+    "Id": "00000000-0000-0000-0000-000000000000"
+  },
+  "__references": [],
+  "__version": 1
+}

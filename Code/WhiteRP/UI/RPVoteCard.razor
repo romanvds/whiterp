@@ -1,0 +1,29 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root>
+	@if ( RPVotes.Pending.Count > 0 )
+	{
+		var vote = RPVotes.Pending[0];
+		<div class="vote" style="background-color: @RPInterface.Config.PanelColor">
+			<label class="question">@vote.Question</label>
+			<div class="track"><div class="fill" style="width: @( (int)(Math.Clamp( vote.End / vote.Duration, 0, 1 ) * 100) )%; background-color: @RPInterface.Config.AccentColor"></div></div>
+			<div class="answers">
+				<div class="answer"><label class="key">@RPInterface.Key( "RpYes" )</label><label>@RPInterface.L( "ui_yes" )</label></div>
+				<div class="answer"><label class="key">@RPInterface.Key( "RpNo" )</label><label>@RPInterface.L( "ui_no" )</label></div>
+				@if ( RPVotes.Pending.Count > 1 )
+				{
+					<label class="soft">@( $"+{RPVotes.Pending.Count - 1}" )</label>
+				}
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	public override void Tick() => RPVotes.Pending.RemoveAll( x => x.End <= 0 );
+	protected override int BuildHash() => RPVotes.Pending.Count == 0 ? 0 : HashCode.Combine( RPVotes.Pending.Count, RPVotes.Pending[0].Id, (int)(RPVotes.Pending[0].End * 5) );
+}

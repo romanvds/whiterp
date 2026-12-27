@@ -1,0 +1,16 @@
+Layer0
+{
+	shader "standard.shader"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "models/whiterp/textures/screen.png"
+	g_flSelfIllumBrightness "1.500"
+	g_flSelfIllumScale "1.000"
+	g_flModelTintAmount "0.000"
+	g_vColorTint "[1 1 1 0.000000]"
+	TextureColor "models/whiterp/textures/screen.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.250 0.250 0.250 0.000000]"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	g_flMetalness "0.000"
+	g_vTexCoordScale "[1.000 1.000]"
+}

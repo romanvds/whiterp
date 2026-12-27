@@ -1,0 +1,66 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="players">
+	<div class="list scroll">
+		<div class="row head">
+			<label class="who">@RPInterface.L( "Name" )</label>
+			<label class="job">@RPInterface.L( "Job" )</label>
+			<label class="rank">@RPInterface.L( "Rank" )</label>
+			<label class="number">@RPInterface.L( "Deaths" )</label>
+			<label class="number">Ping</label>
+		</div>
+		@foreach ( var ply in PlayerData.All.OrderBy( x => x.RPJob.Category ).ThenBy( x => x.RPJob.SortOrder ).ThenBy( x => x.RPName ) )
+		{
+			<div class="row @( ply == _selected ? "selected" : "" )" @key="ply" onclick=@( () => _selected = ply == _selected ? null : ply )>
+				<div class="line" style="background-color: @ply.RPJob.Color"></div>
+				<div class="who">
+					<img src="avatar:@ply.RPSteamId" />
+					<label>@ply.RPName</label>
+					@if ( ply.RPWanted )
+					{
+						<i style="color: @RPInterface.Config.HealthColor">local_police</i>
+					}
+					@if ( ply.RPAfk )
+					{
+						<i>bedtime</i>
+					}
+					@if ( ply.RPArrested )
+					{
+						<i>lock</i>
+					}
+				</div>
+				<label class="job" style="color: @ply.RPJob.Color">@ply.RPJobName</label>
+				<label class="rank" style="color: @ply.RPRank.Color">@( ply.RPRank.Level > 0 ? RPInterface.L( ply.RPRank.Title ) : "" )</label>
+				<label class="number">@ply.Deaths</label>
+				<label class="number">@( (int)(ply.Network.Owner?.Ping ?? 0) )</label>
+			</div>
+		}
+	</div>
+	@if ( _selected.IsValid() )
+	{
+		<div class="side scroll">
+			<div class="profile">
+				<img src="avatar:@_selected.RPSteamId" />
+				<div class="names">
+					<label class="heading">@_selected.RPName</label>
+					<label class="soft">@( _selected.Network.Owner?.DisplayName )</label>
+				</div>
+			</div>
+			<div class="button" onclick=@( () => Clipboard.SetText( _selected.RPSteamId.ToString() ) )><i>content_copy</i><label>@RPInterface.L( "Copy SteamID" )</label></div>
+			<div class="button" onclick=@( () => Game.Overlay.ShowPlayerCard( _selected.RPSteamId ) )><i>account_box</i><label>@RPInterface.L( "Steam profile and sound" )</label></div>
+			@foreach ( var action in RPInterface.PlayerActions( _selected, false ) )
+			{
+				<div class="button @( action.Admin ? "admin" : "" )" onclick=@( () => action.Run() )><i>@action.Icon</i><label>@RPInterface.L( action.Label )</label></div>
+			}
+		</div>
+	}
+</root>
+
+@code
+{
+	PlayerData _selected;
+	protected override int BuildHash() => HashCode.Combine( RealTime.Now.FloorToInt(), _selected, WhiteRP.Revision );
+}

@@ -1,0 +1,92 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shade">
+	<div class="window menu" style="background-color: @C.PanelColor">
+		<div class="sidebar" style="background-color: @C.PanelLightColor">
+			<label class="server">@C.ServerName</label>
+			@if ( Me.IsValid() )
+			{
+				<div class="profile">
+					<img src="avatar:@Me.RPSteamId" />
+					<div class="names">
+						<label class="heading">@Me.RPName</label>
+						<label style="color: @Me.RPJob.Color">@Me.RPJobName</label>
+						<label style="color: @C.MoneyColor">@WhiteRP.FormatMoney( Me.RPMoney )</label>
+					</div>
+				</div>
+			}
+			@foreach ( var tab in AllTabs() )
+			{
+				var active = RPInterface.Tab == tab.Id;
+				<div class="tab @( active ? "active" : "" )" style="background-color: @( active ? C.AccentColor : "transparent" )" onclick=@( () => RPInterface.Tab = tab.Id )>
+					<i>@tab.Icon</i><label>@tab.Label</label>
+					@if ( tab.Count > 0 )
+					{
+						<label class="count">@tab.Count</label>
+					}
+				</div>
+			}
+		</div>
+		<div class="page">
+			<div class="topbar">
+				<label class="heading">@( AllTabs().FirstOrDefault( x => x.Id == RPInterface.Tab ).Label )</label>
+				<div class="close" onclick=@( () => RPInterface.CloseAll() )><i>close</i></div>
+			</div>
+			@if ( Me.IsValid() )
+			{
+				@switch ( RPInterface.Tab )
+				{
+					case "jobs":
+						<RPJobsTab />
+						break;
+					case "entities":
+					case "weapons":
+					case "shipments":
+					case "ammo":
+					case "food":
+						<RPShopTab @key=@RPInterface.Tab Kind=@RPInterface.Tab />
+						break;
+					case "city":
+						<RPCityTab />
+						break;
+					case "players":
+						<RPPlayers />
+						break;
+					case "help":
+						<RPHelpTab />
+						break;
+					default:
+						<RPCustomTab @key=@( $"{RPInterface.Tab}{WhiteRP.Revision}" ) Name=@RPInterface.Tab />
+						break;
+				}
+			}
+		</div>
+	</div>
+</root>
+
+@code
+{
+	static RPSettings C => RPInterface.Config;
+	static PlayerData Me => RPInterface.Me;
+
+	static List<(string Id, string Icon, string Label, int Count)> AllTabs()
+	{
+		var me = Me;
+		var tabs = new List<(string, string, string, int)>();
+		void Add( string id, string icon, int count = 0 ) { if ( WhiteRP.IsTabEnabled( id ) ) tabs.Add( (id, icon, RPInterface.L( $"ui_{id}" ), count) ); }
+
+		Add( "jobs", "work", WhiteRP.Jobs.Count() );
+		foreach ( var (id, icon) in new[] { ("entities", "widgets"), ("weapons", "swords"), ("shipments", "inventory_2"), ("ammo", "grid_view"), ("food", "restaurant") } )
+			if ( id != "food" || C.HungerMod ) Add( id, icon, me.IsValid() ? RPShopTab.List( id ).Count( x => RPShop.WhyNot( me, x, id == "weapons" ) is null ) : 0 );
+		Add( "city", "location_city" );
+		Add( "players", "groups", PlayerData.All.Count() );
+		foreach ( var tab in WhiteRP.Tabs ) tabs.Add( (tab.Name, tab.Icon, tab.Label, 0) );
+		Add( "help", "help" );
+		return tabs;
+	}
+
+	protected override int BuildHash() => HashCode.Combine( RPInterface.Tab, Me?.RPMoney, Me?.RPJobCommand, Me?.RPJobName, Me?.RPName, WhiteRP.Revision, PlayerData.All.Count() );
+}

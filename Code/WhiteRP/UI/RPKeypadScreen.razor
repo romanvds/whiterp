@@ -1,0 +1,41 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits PanelComponent
+
+<root class="@State.ToString().ToLower() @( Open ? "open" : "" )">
+	<div class="display"><label>@Text</label></div>
+	@for ( var i = 0; i < RPKeypad.Keys.Length; i++ )
+	{
+		var key = RPKeypad.Keys[i];
+		<div class="key k@(key) @( Pad?.Hover == key ? "hover" : "" )" style="left: @( 6.5f + i % 3 * 30 )%; top: @( 29 + i / 3 * 17 )%;">
+			@if ( key == 10 ) { <i>backspace</i> }
+			else if ( key == 11 ) { <i>check</i> }
+			else { <label>@key</label> }
+		</div>
+	}
+</root>
+
+@code
+{
+	RPKeypad Pad => GameObject?.Parent?.GetComponent<RPKeypad>();
+	RPKeypadState State => Pad?.State ?? RPKeypadState.Idle;
+
+	/// <summary>Nothing is typed and a linked door is open.</summary>
+	bool Open => State == RPKeypadState.Idle && Pad is { Typed: 0, DoorsOpen: true };
+
+	/// <summary>While it is being cracked, digits scroll by.</summary>
+	int Tick => State == RPKeypadState.Cracking ? (int)(RealTime.Now * 14) : 0;
+
+	string Text => State switch
+	{
+		RPKeypadState.Granted => RPInterface.L( "OPEN" ),
+		RPKeypadState.Closed => RPInterface.L( "CLOSED" ),
+		RPKeypadState.Denied => RPInterface.L( "WRONG" ),
+		RPKeypadState.Cracking => ((uint)HashCode.Combine( Tick ) % 1000000).ToString( "000000" ),
+		_ when Open => RPInterface.L( "OPEN" ),
+		_ => Pad?.Typed is > 0 and var typed ? new string( '•', typed ) : "\u00a0" // an empty text would leave the old one on screen
+	};
+
+	protected override int BuildHash() => HashCode.Combine( State, Open, Pad?.Typed, Pad?.Hover, Tick, WhiteRP.Revision );
+}

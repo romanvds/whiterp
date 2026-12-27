@@ -1,0 +1,201 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root>
+	@if ( Me.IsValid() )
+	{
+		var body = Player.FindLocalPlayer();
+		var world = RPWorld.Current;
+		var job = Me.RPJob;
+
+		<div class="messages">
+			@if ( !string.IsNullOrEmpty( world?.Announcement ) )
+			{
+				<div class="message admin" style="background-color: @C.PanelColor; border-color: @C.AccentColor"><i style="color: @C.AccentColor">campaign</i><label>@world.Announcement</label></div>
+			}
+			@if ( world?.Lockdown == true )
+			{
+				<div class="message" style="background-color: @C.HealthColor"><i>warning</i><label>@L( "ui_lockdown" )</label></div>
+			}
+			@if ( Me.RPAfk )
+			{
+				<div class="message" style="background-color: @C.PanelColor"><i>bedtime</i><label>@L( "You are AFK: no salary, no hunger. Move to come back." )</label></div>
+			}
+			@if ( !string.IsNullOrEmpty( Me.RPHitTarget ) )
+			{
+				<div class="message" style="background-color: @C.PanelColor"><i style="color: @C.HealthColor">my_location</i><label>@L( "Contract: kill {0} for {1}  ({2})", Me.RPHitTarget, WhiteRP.FormatMoney( Me.RPHitReward ), Clock( Me.RPHitLeft ) )</label></div>
+			}
+			@if ( Me.RPArrested )
+			{
+				<div class="message" style="background-color: @C.PanelColor"><i>lock</i><label>@L( "ui_arrested", (int)MathF.Ceiling( Math.Max( 0, Me.RPJailLeft ) ) )</label></div>
+			}
+		</div>
+
+		@if ( Agenda is { } agenda )
+		{
+			<div class="agenda" style="background-color: @C.PanelColor">
+				<label class="title" style="color: @C.AccentColor">@agenda.Label</label>
+				<label class="text">@AgendaText( agenda )</label>
+			</div>
+		}
+
+		<div class="card" style="background-color: @C.PanelColor">
+			<div class="strip" style="background-color: @job.Color"></div>
+			<div class="inside">
+				<div class="who">
+					<img class="avatar" src="avatar:@Me.RPSteamId" />
+					<div class="names">
+						<label class="name">@Me.RPName</label>
+						<label class="job" style="color: @job.Color">@Me.RPJobName</label>
+					</div>
+					@if ( Me.RPLicense )
+					{
+						<i class="mark" style="color: @C.AccentColor">badge</i>
+					}
+					@if ( Me.RPWanted )
+					{
+						<i class="mark" style="color: @C.HealthColor">local_police</i>
+					}
+				</div>
+				@if ( body.IsValid() )
+				{
+					<div class="bars">
+						@Bar( "favorite", body.Health, body.MaxHealth, C.HealthColor )
+						@if ( body.Armour > 0 )
+						{
+							@Bar( "shield", body.Armour, body.MaxArmour, C.ArmorColor )
+						}
+						@if ( C.HungerMod )
+						{
+							@Bar( "restaurant", Me.RPHunger, 100, C.HungerColor )
+						}
+						@if ( Me.RPDrugged )
+						{
+							@Bar( Me.RPTired ? "hotel" : "medication", Me.RPDrugLeft, Me.RPDrugTime, Me.RPTired ? "#8a8f98" : "#9b7fd1" )
+						}
+					</div>
+				}
+				<div class="money" style="background-color: @C.PanelLightColor">
+					<label class="amount" style="color: @C.MoneyColor">@WhiteRP.FormatMoney( Me.RPMoney )</label>
+					<label class="soft">@( $"{L( "ui_salary" )} {WhiteRP.FormatMoney( job.Salary )}" )</label>
+				</div>
+			</div>
+		</div>
+
+		@if ( Weapon is { } weapon && weapon.UsesAmmo )
+		{
+			<div class="ammo" style="background-color: @C.PanelColor">
+				<label class="weapon">@weapon.DisplayName</label>
+				<div class="count">
+					<label class="clip">@( weapon.UsesClips ? weapon.Clip1 : weapon.Ammo1 )</label>
+					@if ( weapon.UsesClips )
+					{
+						<label class="reserve">@( $"/ {weapon.Ammo1}" )</label>
+					}
+				</div>
+			</div>
+		}
+
+		@if ( Me.RPStunned )
+		{
+			<div class="stun" style="opacity: @( Math.Clamp( Me.RPStunLeft / Math.Max( 0.1f, Me.RPStunTime ), 0, 1 ).ToString( "0.00", System.Globalization.CultureInfo.InvariantCulture ) )"></div>
+		}
+
+		@if ( Me.RPWorking )
+		{
+			<div class="work" style="background-color: @C.PanelColor">
+				<label>@Me.RPWorkLabel</label>
+				<div class="track"><div class="fill" style="width: @( WorkPart )%; background-color: @C.AccentColor"></div></div>
+			</div>
+		}
+		else if ( Tool is { } tool && tool.SinceEquipped < 6 && !string.IsNullOrEmpty( tool.Definition?.Help ) )
+		{
+			<div class="work hint" style="background-color: @C.PanelColor">
+				<label class="title">@tool.Definition.Label</label>
+				<label class="soft">@L( tool.Definition.Help )</label>
+			</div>
+		}
+
+		@if ( _aimTitle is not null )
+		{
+			<div class="aim" style="background-color: @C.PanelColor">
+				@if ( !string.IsNullOrEmpty( _aimName ) )
+				{
+					<label class="title">@_aimName</label>
+				}
+				<label>@_aimTitle</label>
+				<label class="soft">@_aimHint</label>
+			</div>
+		}
+		else if ( _aimHint is not null )
+		{
+			<div class="aim player"><label class="soft">@_aimHint</label></div>
+		}
+	}
+</root>
+
+@code
+{
+	static RPSettings C => RPInterface.Config;
+	static PlayerData Me => RPInterface.Me;
+	static string L( string key, params object[] args ) => RPInterface.L( key, args );
+
+	string _aimName, _aimTitle, _aimHint;
+
+	static BaseCombatWeapon Weapon => Player.FindLocalPlayer()?.GetComponent<PlayerInventory>()?.ActiveWeapon;
+	static RPToolWeapon Tool => Weapon as RPToolWeapon;
+	static int WorkPart => (int)(100 - Math.Clamp( Me.RPWorkLeft / Math.Max( 0.05f, Me.RPWorkTime ), 0, 1 ) * 100);
+	static string Clock( float seconds ) => $"{(int)Math.Max( 0, seconds ) / 60}:{(int)Math.Max( 0, seconds ) % 60:00}";
+	static RPAgenda Agenda => WhiteRP.Agendas.FirstOrDefault( x => x.Sees( Me.RPJob.Command ) );
+	static string AgendaText( RPAgenda agenda ) => RPWorld.Current is { } world && world.AgendaTexts.TryGetValue( agenda.Name, out var text ) && text.Length > 0 ? text : RPInterface.L( "agenda_empty" );
+
+	RenderFragment Bar( string icon, float value, float max, string color ) =>
+		@<div class="bar">
+			<i style="color: @color">@icon</i>
+			<div class="track"><div class="fill" style="width: @( (int)(Math.Clamp( value / Math.Max( 1, max ), 0, 1 ) * 100) )%; background-color: @color"></div></div>
+			<label class="value">@( (int)MathF.Ceiling( value ) )</label>
+		</div>;
+
+	public override void Tick()
+	{
+		_aimName = _aimTitle = _aimHint = null;
+		if ( RPInterface.MenuOpen || RPInterface.ActionsOpen || RPWorld.Current is not { } world ) return;
+
+		var body = Player.FindLocalPlayer();
+		if ( RPWorld.DoorAimed( body ) is { } door && door.IsValid() )
+		{
+			_aimName = world.TitleOf( door );
+			_aimTitle = world.OwnerText( door ) is { } owner ? L( "ui_owned", owner )
+				: world.IsReserved( door ) ? L( "ui_not_for_sale" ) : L( "ui_for_sale", WhiteRP.FormatMoney( C.DoorCost ) );
+			_aimHint = L( "ui_actions", RPInterface.Key( "RpActions" ), RPInterface.Key( "RpLock" ) );
+		}
+		else if ( RPWorld.PlayerAimed( body )?.PlayerData is { } other && other.IsValid() )
+		{
+			// No name here: it is already above the head, if the server shows names
+			_aimHint = L( "ui_action", RPInterface.Key( "RpActions" ) );
+		}
+	}
+
+	protected override int BuildHash()
+	{
+		var hash = new HashCode();
+		var me = Me;
+		if ( !me.IsValid() ) return 0;
+		var body = Player.FindLocalPlayer();
+		hash.Add( WhiteRP.Revision );
+		hash.Add( me.RPMoney ); hash.Add( me.RPJobCommand ); hash.Add( me.RPJobName ); hash.Add( me.RPName ); hash.Add( me.RPLicense ); hash.Add( me.RPWanted );
+		hash.Add( me.RPArrested ? (int)me.RPJailLeft : -1 ); hash.Add( (int)me.RPHunger );
+		hash.Add( body?.Health ); hash.Add( body?.MaxHealth ); hash.Add( body?.Armour );
+		hash.Add( RPWorld.Current?.Announcement ); hash.Add( RPWorld.Current?.Lockdown );
+		if ( Agenda is { } agenda ) hash.Add( AgendaText( agenda ) );
+		if ( Weapon is { } weapon ) { hash.Add( weapon ); hash.Add( weapon.Clip1 ); hash.Add( weapon.Ammo1 ); }
+		hash.Add( me.RPWorkLabel ); if ( me.RPWorking ) hash.Add( WorkPart );
+		hash.Add( me.RPAfk ); hash.Add( me.RPHitTarget ); if ( !string.IsNullOrEmpty( me.RPHitTarget ) ) hash.Add( (int)me.RPHitLeft );
+		hash.Add( me.RPTired ); hash.Add( me.RPDrugged ? (int)MathF.Ceiling( me.RPDrugLeft ) : -1 );
+		hash.Add( me.RPStunned ? (int)(me.RPStunLeft * 20) : 0 ); hash.Add( Tool is { } tool && tool.SinceEquipped < 6 );
+		hash.Add( _aimName ); hash.Add( _aimTitle ); hash.Add( _aimHint );
+		return hash.ToHashCode();
+	}
+}

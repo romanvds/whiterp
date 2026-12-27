@@ -1,0 +1,26 @@
+// A panel in the world is drawn twice as big: the surface here is 416 x 640
+RPKeypadScreen
+{
+	width: 100%; height: 100%; position: relative; font-family: Roboto;
+
+	.display
+	{
+		position: absolute; left: 6.5%; top: 4%; width: 87%; height: 20%; justify-content: center; align-items: center;
+		border-radius: 10px; background-color: #0d1a16; border: 3px solid #060908; color: #7ff0c0; font-size: 58px; font-weight: 700; letter-spacing: 6px;
+	}
+	.key
+	{
+		position: absolute; width: 27%; height: 14.5%; justify-content: center; align-items: center;
+		border-radius: 12px; background-color: #d5d8dc; color: #1b1e22; font-size: 54px; font-weight: 700; border-bottom: 6px solid #8b9198;
+		i { font-family: "Material Icons"; font-size: 48px; }
+		&.k10 { background-color: #d8a23a; border-bottom-color: #8f6a1f; }
+		&.k11 { background-color: #4fae66; border-bottom-color: #2d6b3c; }
+		&.hover { background-color: #ffffff; box-shadow: 0px 0px 18px rgba( 255, 255, 255, 0.55 ); }
+		&.k10.hover { background-color: #ffc45a; }
+		&.k11.hover { background-color: #6fdc8a; }
+	}
+	&.granted .display, &.open .display { background-color: #1f8f4a; color: white; }
+	&.closed .display { background-color: #39424c; color: white; }
+	&.denied .display { background-color: #b0322c; color: white; }
+	&.cracking .display { background-color: #1c1405; color: #ffb13d; }
+}

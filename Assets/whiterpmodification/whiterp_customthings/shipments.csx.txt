@@ -1,0 +1,21 @@
+// ============================================================
+//  WEAPONS FOR SALE
+//    Weapon          the prefab of the weapon
+//    Price, Amount   price of a crate and number of weapons inside
+//    Separate = true, PriceSeparate    also sold one by one (Weapons tab)
+//    NoShip = true   only sold one by one
+//    Allowed         jobs that can buy it (empty = everybody)
+//    AllowedSeparate jobs that can buy it one by one
+//    CustomCheck = ply => ply.RPLicense, CustomCheckFail = "You need a licence."
+// ============================================================
+
+WhiteRP.CreateShipment( "USP", new RPShipment { Weapon = "weapons/usp/usp.prefab", Model = "weapons/usp/w_usp.vmdl", Category = "Pistols", NoShip = true, PriceSeparate = 160, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Colt 1911", new RPShipment { Weapon = "weapons/colt1911/colt1911.prefab", Model = "weapons/1911/w_1911.vmdl", Category = "Pistols", NoShip = true, PriceSeparate = 185, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Revolver", new RPShipment { Weapon = "weapons/revolver/revolver.prefab", Category = "Pistols", NoShip = true, PriceSeparate = 215, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Crowbar", new RPShipment { Weapon = "weapons/crowbar/crowbar.prefab", Category = "Tools", NoShip = true, PriceSeparate = 90 } );
+
+WhiteRP.CreateShipment( "MP5", new RPShipment { Weapon = "weapons/mp5/mp5.prefab", Category = "Rifles", Price = 2200, Amount = 10, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "M4A1", new RPShipment { Weapon = "weapons/m4a1/m4a1.prefab", Model = "weapons/m4a1/w_m4a1.vmdl", Category = "Rifles", Price = 2450, Amount = 10, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Shotgun", new RPShipment { Weapon = "weapons/shotgun/shotgun.prefab", Category = "Rifles", Price = 1750, Amount = 10, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Sniper rifle", new RPShipment { Weapon = "weapons/sniper/sniper.prefab", Model = "weapons/m700/w_m700.vmdl", Category = "Rifles", Price = 3750, Amount = 10, Allowed = new() { "dealer" } } );
+WhiteRP.CreateShipment( "Grenades", new RPShipment { Weapon = "weapons/grenade/grenade.prefab", Category = "Explosives", Price = 3000, Amount = 5, Allowed = new() { "boss" } } );

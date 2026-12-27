@@ -1,0 +1,133 @@
+// ============================================================
+//  THE JOBS
+//  Copy a CreateJob block, change the Command (unique, no space) and that is it.
+//
+//  Everything you can use:
+//    Command        short name, also the chat command: /police
+//    Description, Color, Category, SortOrder (order in the menu)
+//    Icon           name of an icon from fonts.google.com/icons
+//    Weapons        extra weapons, and tools from tools.csx ("lockpick")
+//    Ammo           new() { ["ammo/9mm.ammo"] = 60 }
+//    Clothes        outfit of the job (empty = the player's own clothes)
+//    Max            slots: 0 = unlimited, 0.2f = 20 % of the players
+//    Salary, Health, Armor, WalkSpeed, RunSpeed
+//    Vote           true = the other players vote
+//    Admin          minimum rank level (0 to 3)
+//    HasLicense     comes with a gun licence
+//    CanDemote      false = cannot be demoted
+//    Police, Chief, Mayor, Medic, Lockpick    powers
+//    Hitman         takes contracts from the other players (K on the hitman)
+//    Cook           feeds the city: without a cook, hunger stops (HungerNeedsCook)
+//    NeedToChangeFrom   new() { "police" } = must be a police officer first
+//    CustomCheck        ply => ply.RPMoney >= 1000
+//    CustomCheckFail    message when the condition is false
+//    PlayerSpawn        ply => { ... } at each respawn
+//
+//  Weapons: weapons/<name>/<name>.prefab with fists, crowbar, usp, colt1911,
+//           revolver, mp5, m4a1, shotgun, sniper, grenade, rpg, physgun, toolgun, camera
+//  Tools:   keys, lockpick, cracker, ram, arrest, release, stun, detector, medical, pocket (tools.csx)
+// ============================================================
+
+WhiteRP.CreateJob( "Citizen", new RPJob
+{
+    Command = "citizen", Color = "#7fb069", Icon = "person", Category = "Citizens", SortOrder = 1,
+    Description = "A resident of the city. Rent an apartment, open a business or find your place.",
+    Salary = 90
+} );
+
+WhiteRP.CreateJob( "Gun dealer", new RPJob
+{
+    Command = "dealer", Color = "#d98032", Icon = "storefront", Category = "Citizens", SortOrder = 2,
+    Description = "The only one who can order weapons. Run your shop and check your customers' licences.",
+    Clothes = new() { "models/citizen_clothes/shirt/Flannel_Shirt/flannel_shirt.clothing", "models/citizen_clothes/trousers/Jeans/jeans.clothing" },
+    Salary = 90, Max = 2
+} );
+
+WhiteRP.CreateJob( "Medic", new RPJob
+{
+    Command = "medic", Color = "#5fa8a0", Icon = "medical_services", Category = "Citizens", SortOrder = 3,
+    Description = "Heals the residents. Look at a wounded player and open the action menu.",
+    Clothes = new() { "models/citizen_clothes/jacket/Labcoat/labcoat.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing" },
+    Weapons = new() { "medical" },
+    Salary = 120, Max = 3, Medic = true
+} );
+
+WhiteRP.CreateJob( "Cook", new RPJob
+{
+    Command = "cook", Color = "#d8b36a", Icon = "restaurant", Category = "Citizens", SortOrder = 4,
+    Description = "Makes food for the city. Nobody lasts long on an empty stomach.",
+    Clothes = new() { "models/citizen_clothes/hat/Chefs_Hat/chefs_hat.clothing", "models/citizen_clothes/shirt/Chef_Shirt/chef_shirt.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing" },
+    Salary = 90, Max = 2, Cook = true
+} );
+
+WhiteRP.CreateJob( "Homeless", new RPJob
+{
+    Command = "homeless", Color = "#8a7256", Icon = "camping", Category = "Citizens", SortOrder = 5,
+    Description = "No home, no salary. Beg and build your own shelter.",
+    Salary = 0, Max = 5
+} );
+
+WhiteRP.CreateJob( "Police officer", new RPJob
+{
+    Command = "police", Color = "#4b83c4", Icon = "local_police", Category = "Law enforcement", SortOrder = 1,
+    Description = "Enforces the laws. Issues wanted notices, arrests criminals and enters with a warrant.",
+    Weapons = new() { "arrest", "release", "stun", "ram", "detector", "weapons/usp/usp.prefab" },
+    Ammo = new() { ["ammo/9mm.ammo"] = 60 },
+    Clothes = new() { "models/citizen_clothes/hat/Police_Hat/police_hat.clothing", "models/citizen_clothes/shirt/Polo_Shirt/polo_shirt.clothing", "models/citizen_clothes/vest/Tactical_Vest/Models/tactical_vest.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing", "models/citizen_clothes/shoes/Boots/black_boots.clothing" },
+    Salary = 140, Max = 4, Armor = 50, Vote = true, HasLicense = true, Police = true
+} );
+
+WhiteRP.CreateJob( "Police chief", new RPJob
+{
+    Command = "chief", Color = "#2f62b0", Icon = "military_tech", Category = "Law enforcement", SortOrder = 2,
+    Description = "Leads the police, writes the team's agenda and grants warrants when there is no mayor.",
+    Weapons = new() { "arrest", "release", "stun", "ram", "detector", "weapons/usp/usp.prefab", "weapons/mp5/mp5.prefab" },
+    Ammo = new() { ["ammo/9mm.ammo"] = 120 },
+    Clothes = new() { "models/citizen_clothes/hat/Police_Hat/police_hat.clothing", "models/citizen_clothes/shirt/Army_Shirt/army_shirt.clothing", "models/citizen_clothes/vest/Tactical_Vest/Models/tactical_vest_army.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing", "models/citizen_clothes/shoes/Boots/black_boots.clothing" },
+    Salary = 160, Max = 1, Armor = 100, HasLicense = true, Police = true, Chief = true,
+    NeedToChangeFrom = new() { "police" }
+} );
+
+WhiteRP.CreateJob( "Mayor", new RPJob
+{
+    Command = "mayor", Color = "#b0433f", Icon = "account_balance", Category = "Law enforcement", SortOrder = 3,
+    Description = "Runs the city: writes the laws, gives licences, starts lockdowns and lotteries.",
+    Clothes = new() { "models/citizen_clothes/shirt/Waistcoat_and_Shirt/waistcoat_and_shirt.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing" },
+    Salary = 180, Max = 1, Vote = true, HasLicense = true, Mayor = true
+} );
+
+WhiteRP.CreateJob( "Gangster", new RPJob
+{
+    Command = "gangster", Color = "#8d8f96", Icon = "group", Category = "Criminals", SortOrder = 1,
+    Description = "Works for the mob boss. Follow the family's agenda, or else.",
+    Clothes = new() { "models/citizen_clothes/jacket/Hoodie/hoodie_black.clothing", "models/citizen_clothes/trousers/Jeans/jeans_black.clothing" },
+    Salary = 80, Max = 5
+} );
+
+WhiteRP.CreateJob( "Thief", new RPJob
+{
+    Command = "thief", Color = "#6f6a80", Icon = "key", Category = "Criminals", SortOrder = 2,
+    Description = "Picks locks and leaves with anything valuable.",
+    Weapons = new() { "lockpick", "cracker", "weapons/crowbar/crowbar.prefab" },
+    Clothes = new() { "models/citizen_clothes/hat/Balaclava/balaclava.clothing", "models/citizen_clothes/jacket/Hoodie/hoodie_black.clothing", "models/citizen_clothes/trousers/TrackieBottoms/trackie_bottoms_black.clothing" },
+    Salary = 70, Max = 3, Lockpick = true
+} );
+
+WhiteRP.CreateJob( "Mob boss", new RPJob
+{
+    Command = "boss", Color = "#c9b48a", Icon = "diamond", Category = "Criminals", SortOrder = 3,
+    Description = "Leads the criminals of the city and plans the next jobs in the agenda.",
+    Clothes = new() { "models/citizen_clothes/hat/Flatcap/flatcap.clothing", "models/citizen_clothes/shirt/Waistcoat_and_Shirt/waistcoat_and_shirt.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing" },
+    Weapons = new() { "lockpick", "cracker" },
+    Salary = 120, Max = 1, Lockpick = true
+} );
+
+WhiteRP.CreateJob( "Hitman", new RPJob
+{
+    Command = "hitman", Color = "#7a4a52", Icon = "my_location", Category = "Criminals", SortOrder = 4,
+    Description = "Kills for money. Other players come to you, you accept or refuse the contract.",
+    Weapons = new() { "weapons/revolver/revolver.prefab" },
+    Ammo = new() { ["ammo/9mm.ammo"] = 24 },
+    Clothes = new() { "models/clothing/community/leather_coat/leather_coat.clothing", "models/clothing/community/black_teashade_sunglasses/black_teashade_sunglasses.clothing", "models/citizen_clothes/trousers/SmartTrousers/trousers.smart.clothing", "models/citizen_clothes/gloves/rubber_gloves/rubber_gloves_black.clothing" },
+    Salary = 90, Max = 2, Hitman = true
+} );

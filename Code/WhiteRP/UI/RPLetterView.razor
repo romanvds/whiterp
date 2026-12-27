@@ -1,0 +1,31 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shade light">
+	@if ( Letter.IsValid() )
+	{
+		<div class="paper">
+			<div class="words scroll"><label>@Letter.Text</label></div>
+			<label class="sign">@( string.IsNullOrEmpty( Letter.Signature ) ? RPInterface.L( "Not signed" ) : Letter.Signature )</label>
+			<div class="buttons">
+				<div class="button" onclick=@( () => Tear() )><label>@RPInterface.L( "Tear up" )</label></div>
+				<div class="button" onclick=@( () => RPInterface.CloseAll() )><label>@RPInterface.L( "Put it back" )</label></div>
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	static RPLetter Letter => RPInterface.Letter;
+
+	static void Tear()
+	{
+		Letter?.RpcTear();
+		RPInterface.CloseAll();
+	}
+
+	protected override int BuildHash() => HashCode.Combine( Letter, Letter.IsValid(), WhiteRP.Revision );
+}

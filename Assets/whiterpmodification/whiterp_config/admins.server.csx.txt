@@ -1,0 +1,15 @@
+// ============================================================
+//  WHO IS ADMIN
+//  This file stays on the server: players do not receive it.
+//
+//  1. Find your SteamID64 (17 digits, starts with 7656):
+//     in game, hold Tab, click your name, then "Copy SteamID".
+//  2. Paste it below and remove the // at the start of the line.
+//
+//  When you host the game from your own s&box, you are superadmin automatically.
+//  You can also give a rank in game: /setrank Alex admin
+// ============================================================
+
+// WhiteRP.SetRank( "76561190000000001", "superadmin" );
+// WhiteRP.SetRank( "76561190000000002", "admin" );
+// WhiteRP.SetRank( "76561190000000003", "moderator" );

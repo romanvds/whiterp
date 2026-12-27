@@ -1,0 +1,29 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits PanelComponent
+
+<root class="@Size">
+	<label class="title">@RPInterface.L( "ui_laws" )</label>
+	<div class="line"></div>
+	@for ( var i = 0; i < Laws.Count; i++ )
+	{
+		<div class="law"><label class="number">@( $"{i + 1}." )</label><label class="text">@Laws[i]</label></div>
+	}
+</root>
+
+@code
+{
+	static List<string> Laws => RPWorld.Current?.Laws.Select( RPWorld.LawText ).ToList() ?? new();
+
+	/// <summary>The more text there is, the smaller it gets.</summary>
+	static string Size => Laws.Sum( x => 34 + x.Length ) switch { > 900 => "tiny", > 480 => "small", _ => "" };
+
+	protected override int BuildHash()
+	{
+		var hash = new HashCode();
+		hash.Add( WhiteRP.Revision );
+		foreach ( var law in Laws ) hash.Add( law );
+		return hash.ToHashCode();
+	}
+}

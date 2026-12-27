@@ -1,0 +1,39 @@
+// ============================================================
+//  THE MAPS
+//  What WhiteRP changes on a map. The first text is the ident of the map (sbox.game).
+//    WorkshopId      number at the end of its Steam Workshop link: s&box often gives it instead of the ident
+//    RotatingDoors   models of the scenery that become real doors (file name, no folder)
+//    SlidingDoors    the same, but they slide. Wider than GarageWidth = they go up
+//    Hide            names of map objects to hide
+//    Jail            places in jail. /jailpos in game comes first
+//    Spawns          new() { ["medic"] = new Vector3( 0, 0, 0 ) }. /setspawn in game comes first
+//    DoorAreas       every door inside the box belongs to the group (Locked = locked at the start).
+//                    The first box that matches wins. /doorgroup in game comes first
+//  Your position in game: type /pos
+//  A map that is not here works too, with its own doors.
+// ============================================================
+
+WhiteRP.CreateMap( "emrald.rockford", new RPMap
+{
+    WorkshopId = 3840731227,
+    RotatingDoors = new()
+    {
+        "doormain01_small", "storedoor1", "door01_left", "doormainmetalsmall01", "doormainmetalwindowsmall01", "doormainmetalwindow01",
+        "door02_double", "housefence_door", "exterior_door_01", "officedoor", "bathdoor", "gate_door01a"
+    },
+    SlidingDoors = new()
+    {
+        "firedoor", "hospentdoor", "waredoor1", "waredoor2", "sub1door", "subdoor", "superdoor", "gfntdoor", "ambudoor1", "celldoor001a",
+        "gm1_door", "custom_door1", "towdoor", "door14", "pddrdoor1", "cou1door", "villadoor1"
+    },
+    Hide = new() { "Sea" },          // its script is missing: the water would cover the whole city
+    Jail = new() { new Vector3( -7194, -5480, 10 ), new Vector3( -7130, -5490, 10 ), new Vector3( -7255, -5490, 10 ) },
+    Spawns = new() { ["police"] = new Vector3( -7620, -5235, 10 ), ["chief"] = new Vector3( -7620, -5235, 10 ), ["medic"] = new Vector3( 100, -5400, 66 ) },
+    DoorAreas = new()
+    {
+        new() { Group = "Police", Locked = true, From = new Vector3( -7250, -5400, 0 ), To = new Vector3( -7150, -5360, 120 ) },   // the cell
+        new() { Group = "Police", From = new Vector3( -8600, -6000, -20 ), To = new Vector3( -7050, -4900, 600 ) },
+        new() { Group = "Hospital", From = new Vector3( -500, -6650, 0 ), To = new Vector3( 950, -5100, 400 ) },
+        new() { Group = "City hall", From = new Vector3( -5500, -5800, 0 ), To = new Vector3( -3600, -4780, 1000 ) }
+    }
+} );

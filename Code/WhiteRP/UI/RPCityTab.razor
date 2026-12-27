@@ -1,0 +1,109 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="city scroll">
+	@if ( RPWorld.Current is { } world )
+	{
+		<div class="column">
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading">@RPInterface.L( "ui_laws" )</label>
+				@for ( var i = 0; i < world.Laws.Count; i++ )
+				{
+					var number = i + 1;
+					<div class="law">
+						<label class="number" style="color: @RPInterface.Config.AccentColor">@number</label>
+						<label class="text">@RPWorld.LawText( world.Laws[i] )</label>
+						@if ( Mayor )
+						{
+							<div class="close" onclick=@( () => RPInterface.Run( $"/removelaw {number}" ) )><i>delete</i></div>
+						}
+					</div>
+				}
+				@if ( Mayor )
+				{
+					<div class="buttons">
+						<div class="button" onclick=@( () => RPInterface.Ask( "New law", "Example: No running in the city", x => RPInterface.Run( $"/addlaw {x}" ) ) )><i>add</i><label>@RPInterface.L( "Add a law" )</label></div>
+						<div class="button" onclick=@( () => RPInterface.Run( "/resetlaws" ) )><i>restart_alt</i><label>@RPInterface.L( "Restore the default laws" )</label></div>
+					</div>
+				}
+			</div>
+			@if ( Agenda is { } agenda )
+			{
+				<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+					<label class="heading">@agenda.Label</label>
+					<label class="text">@( world.AgendaTexts.TryGetValue( agenda.Name, out var text ) && text.Length > 0 ? text : RPInterface.L( "agenda_empty" ) )</label>
+					@if ( agenda.Managers.Contains( Me.RPJob.Command ) )
+					{
+						<div class="buttons"><div class="button" onclick=@( () => RPInterface.Ask( agenda.Label, "The new text", x => RPInterface.Run( $"/agenda {x}" ) ) )><i>edit</i><label>@RPInterface.L( "Write" )</label></div></div>
+					}
+				</div>
+			}
+		</div>
+		<div class="column">
+			@if ( Mayor )
+			{
+				<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+					<label class="heading">@RPInterface.L( "Mayor's office" )</label>
+					<div class="buttons">
+						@if ( RPInterface.Config.MaxLawBoards > 0 )
+						{
+							<div class="button" onclick=@( () => { RPInterface.Run( "/placelaws" ); RPInterface.CloseAll(); } )><i>gavel</i><label>@RPInterface.L( "Place a law board" )</label></div>
+							<div class="button" onclick=@( () => RPInterface.Run( "/removelawboards" ) )><i>delete</i><label>@RPInterface.L( "Remove the law boards" )</label></div>
+						}
+						@if ( RPInterface.Config.Lockdown )
+						{
+							<div class="button" onclick=@( () => RPInterface.Run( world.Lockdown ? "/unlockdown" : "/lockdown" ) )><i>warning</i><label>@RPInterface.L( world.Lockdown ? "Stop the lockdown" : "Start a lockdown" )</label></div>
+						}
+						@if ( RPInterface.Config.Lottery )
+						{
+							<div class="button" onclick=@( () => RPInterface.Ask( "Ticket price", RPInterface.L( "{0} to {1}", RPInterface.Config.MinLotteryCost, RPInterface.Config.MaxLotteryCost ), x => RPInterface.Run( $"/lottery {x}" ) ) )><i>confirmation_number</i><label>@RPInterface.L( "Start a lottery" )</label></div>
+						}
+					</div>
+				</div>
+			}
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading">@RPInterface.L( "Wanted" )</label>
+				@if ( !PlayerData.All.Any( x => x.RPWanted ) )
+				{
+					<label class="soft">@RPInterface.L( "Nobody." )</label>
+				}
+				@foreach ( var ply in PlayerData.All.Where( x => x.RPWanted ) )
+				{
+					<div class="person"><img src="avatar:@ply.RPSteamId" /><div class="names"><label>@ply.RPName</label><label class="soft">@ply.RPWantedReason</label></div></div>
+				}
+			</div>
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading">@RPInterface.L( "In jail" )</label>
+				@if ( !PlayerData.All.Any( x => x.RPArrested ) )
+				{
+					<label class="soft">@RPInterface.L( "Nobody." )</label>
+				}
+				@foreach ( var ply in PlayerData.All.Where( x => x.RPArrested ) )
+				{
+					<div class="person"><img src="avatar:@ply.RPSteamId" /><div class="names"><label>@ply.RPName</label><label class="soft">@( $"{(int)Math.Max( 0, ply.RPJailLeft )} s" )</label></div></div>
+				}
+			</div>
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<label class="heading">@RPInterface.L( "City services" )</label>
+				@foreach ( var ply in PlayerData.All.Where( x => x.RPIsCop || x.RPJob.Medic ) )
+				{
+					<div class="person"><img src="avatar:@ply.RPSteamId" /><div class="names"><label>@ply.RPName</label><label style="color: @ply.RPJob.Color">@ply.RPJobName</label></div></div>
+				}
+				@if ( !PlayerData.All.Any( x => x.RPIsCop || x.RPJob.Medic ) )
+				{
+					<label class="soft">@RPInterface.L( "No police officer or medic in the city." )</label>
+				}
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	static PlayerData Me => RPInterface.Me;
+	static bool Mayor => Me.RPJob.Mayor;
+	static RPAgenda Agenda => WhiteRP.Agendas.FirstOrDefault( x => x.Sees( Me.RPJob.Command ) );
+	protected override int BuildHash() => HashCode.Combine( RealTime.Now.FloorToInt(), Me?.RPJobCommand, WhiteRP.Revision, RPWorld.Current?.Lockdown, RPWorld.Current?.Laws.Count );
+}

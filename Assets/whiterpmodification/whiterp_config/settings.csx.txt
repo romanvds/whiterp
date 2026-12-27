@@ -1,0 +1,173 @@
+// ============================================================
+//  SERVER SETTINGS
+//  Change a value and save: the server reloads by itself.
+//  A deleted line = the default value is used.
+//  true = yes, false = no. Decimal numbers need an f: 1.5f
+// ============================================================
+
+var c = WhiteRP.Config;
+
+// --- Language: the name of a file in whiterp_language
+// en English, fr Français, es Español, pt Português, de Deutsch, it Italiano,
+// pl Polski, tr Türkçe, ru Русский, ar العربية, zh 中文
+c.Language = "en";
+
+// --- General
+c.ServerName = "WhiteRP";
+c.Currency = "€";
+c.CurrencyLeft = false;          // true = $100, false = 100 €
+c.DefaultJob = "citizen";        // job of new players (its Command in jobs.csx)
+c.AutoReload = true;             // reload when a file changes
+c.Logging = true;                // write the actions in the console
+
+// --- Money
+c.StartingMoney = 500;
+c.PayDelay = 160;                // seconds between two salaries
+c.DropMoneyOnDeath = false;
+c.DeathFee = 30;                 // money lost on death when DropMoneyOnDeath = true
+c.MaxMoneyPiles = 20;            // piles of money on the ground at the same time
+c.MoneyRemoveTime = 600;
+c.MoneyScale = 1.25f;            // size of the banknotes on the ground
+c.MoneyModels = new Dictionary<int, string>   // from this amount = this model
+{
+    [0] = "models/whiterp/money_notes.vmdl",
+    [1000] = "models/whiterp/money_bundle.vmdl",
+    [10000] = "models/whiterp/money_stack.vmdl"
+};
+
+// --- Jobs
+c.ChangeJobTime = 10;            // seconds between two changes
+c.DemoteTime = 120;              // seconds of ban after a demotion
+c.AllowRPNames = true;           // /rpname
+c.AllowCustomJobs = true;        // /job
+c.AdminBypassJobs = false;       // a superadmin ignores the job limits
+c.DefaultWeapons = new List<string>  // given to everybody: weapons, and tools from tools.csx
+{
+    "weapons/fists/fists.prefab",
+    "weapons/physgun/physgun.prefab",
+    "weapons/toolgun/toolgun.prefab",
+    "keys",                      // from tools.csx
+    "pocket"
+};
+
+// --- Votes
+c.VoteTime = 20;
+
+// --- Doors
+c.DoorCost = 30;
+c.DoorSellPercent = 66;          // part given back when sold
+c.MaxDoors = 20;
+c.LockpickTime = 12;
+c.DoorRamTime = 3;
+
+// --- Building (keypads and fading doors are tools of the tool gun, menu Q)
+c.PropProtection = true;          // true = everybody can only touch their own objects, except admins
+c.MaxKeypads = 4;                 // for each player
+c.MaxSecretDoors = 8;             // for each player
+c.KeypadMinTime = 3;              // seconds a fading door stays open: at least...
+c.KeypadMaxTime = 20;             // ...and at most
+c.KeypadCrackTime = 15;           // seconds needed by the keypad cracker
+c.MaxDoorButtons = 4;             // for each player
+c.AllowStayOpen = true;           // keypads and buttons can leave the door open until the next time
+c.AllowFadingDoorKeys = true;     // a player can open their own fading doors with a key of the keyboard
+c.FadingDoorKeyDistance = 1000;   // how far that key works. 0 = everywhere
+c.FadingDoorDelay = 1;            // seconds before a key or a button can open again a door that just closed
+
+// --- Police
+c.JailTime = 120;
+c.WantedTime = 120;
+c.WarrantTime = 120;
+c.NeedWantedForArrest = false;   // true = a wanted notice is needed before an arrest
+c.CopsCanArrestCops = true;
+c.RespawnInJail = true;
+c.ArrestDistance = 130;
+
+// --- Mayor
+c.Lockdown = true;
+c.LockdownDelay = 120;
+c.Lottery = true;
+c.MinLotteryCost = 30;
+c.MaxLotteryCost = 250;
+c.MaxLaws = 12;
+c.MaxLawBoards = 2;              // law boards the mayor can place (/placelaws), 0 = none
+c.DefaultLaws = new List<string>
+{
+    "Do not attack other citizens.",
+    "Do not steal or break into homes.",
+    "Money printers are illegal.",
+    "Drugs are illegal."
+};
+
+// --- Chat (distances in units)
+c.AllTalk = false;               // true = everybody reads everything
+c.OOC = true;
+c.TalkDistance = 250;
+c.WhisperDistance = 90;
+c.YellDistance = 550;
+c.MeDistance = 250;
+
+// --- Printers
+c.PrinterMinTime = 100;
+c.PrinterMaxTime = 350;
+c.PrinterOverheat = true;
+c.PrinterOverheatChance = 22;    // one chance out of 22 at each print
+
+// --- Hunger
+c.HungerMod = true;              // false = no hunger at all
+c.HungerNeedsCook = true;        // true = hunger only goes down when there is a cook in the city
+c.HungerSpeed = 12;              // seconds to lose 1 point (bigger = slower)
+c.StarveDamage = 2;
+
+// --- Players
+c.StartingHealth = 100;
+c.WalkSpeed = 130;
+c.RunSpeed = 280;
+c.MedicHeal = 25;
+c.MedicDelay = 5;
+c.ShowName = true;               // above the heads
+c.ShowJob = true;
+c.ShowHealth = true;
+
+// --- Pocket
+c.PocketSize = 10;               // objects in a pocket. 0 = no pocket
+c.PocketSteal = true;            // true = players can pocket the objects of the others
+c.DropPocketOnDeath = true;
+
+// --- Hitman
+c.HitPrice = 500;                // price of a hitman who did not choose one
+c.MinHitPrice = 200;
+c.MaxHitPrice = 50000;
+c.HitTime = 600;                 // seconds to finish a contract
+c.HitDelay = 120;                // seconds between two contracts of the same customer
+c.HitTargetDelay = 300;          // seconds of peace for a target after a contract
+c.HitAnnounce = true;            // the whole city learns that a contract was done
+
+// --- Letters, cheques and drugs
+c.MaxLetters = 5;                // for each player. 0 = no letters
+c.MaxCheques = 5;                // for each player. 0 = no cheques
+c.OverdoseDamage = 30;           // damage when a player takes a drug before the end of the last one
+
+// --- Away from keyboard (no salary and no hunger)
+c.AfkTime = 600;                 // seconds without moving before a player is AFK. 0 = never
+c.AfkDemoteTime = 900;           // seconds without moving before losing a job with limited slots. 0 = never
+c.AfkDelay = 5;                  // seconds to wait without moving after /afk
+c.AfkProtected = false;          // true = AFK players cannot be hurt
+
+// --- Buying and building
+c.BuyDelay = 1;
+c.PropSpawning = true;
+c.RemoveOnDisconnect = true;     // remove the objects and props of players who leave
+c.ConsoleVars["sandbox.limit.props"] = "40";
+c.ConsoleVars["sandbox.allow.noclip"] = "false";   // admins keep noclip
+
+// --- Interface (colors #rrggbb)
+c.HudEnabled = true;             // false = basic s&box HUD
+c.AccentColor = "#d9a441";
+c.PanelColor = "#15171bf2";
+c.PanelLightColor = "#20242b";
+c.TextColor = "#eceae4";
+c.MoneyColor = "#8fc46a";
+c.HealthColor = "#c8463c";
+c.ArmorColor = "#4b83c4";
+c.HungerColor = "#d58a35";
+c.HelpText = "Welcome! Pick a job, earn money and follow the laws of the city.";

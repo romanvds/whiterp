@@ -1,0 +1,44 @@
+{
+  "UI": false,
+  "Volume": "0.3",
+  "Pitch": "1.7 2.2",
+  "Decibels": 70,
+  "SelectionMode": "Random",
+  "Sounds": [
+    "sounds/physics/phys-impact-metal-can-1.vsnd",
+    "sounds/physics/phys-impact-metal-can-2.vsnd",
+    "sounds/physics/phys-impact-metal-can-3.vsnd",
+    "sounds/physics/phys-impact-metal-can-4.vsnd"
+  ],
+  "Occlusion": true,
+  "AirAbsorption": true,
+  "Transmission": true,
+  "OcclusionRadius": 3,
+  "DistanceAttenuation": true,
+  "Distance": 500,
+  "Falloff": [
+    {
+      "x": 0,
+      "y": 1,
+      "in": 0,
+      "out": 0,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 0.13190185,
+      "y": 0.67287236,
+      "in": 2.0624993,
+      "out": -2.0624993,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "in": 0,
+      "out": 0,
+      "mode": "Mirrored"
+    }
+  ],
+  "__references": [],
+  "__version": 1
+}

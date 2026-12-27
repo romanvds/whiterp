@@ -1,0 +1,93 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shop scroll">
+	@{
+		var items = List( Kind ).ToList();
+		var open = items.Where( x => RPShop.WhyNot( Me, x, Single ) is null ).ToList();
+	}
+	@if ( open.Count == 0 )
+	{
+		<label class="empty">@RPInterface.L( "ui_nothing" )</label>
+	}
+	@foreach ( var group in open.GroupBy( x => x.Category ).OrderBy( x => Category( x.Key )?.SortOrder ?? 100 ) )
+	{
+		<div class="category">
+			<div class="mark" style="background-color: @( Category( group.Key )?.Color ?? "#8a8f98" )"></div>
+			<label>@RPInterface.L( group.Key )</label>
+		</div>
+		<div class="cards">
+			@foreach ( var item in group )
+			{
+				<div class="product" style="background-color: @RPInterface.Config.PanelLightColor" @key="item.Name">
+					<div class="picture" style="background-image: url( thumb:@RPInterface.ModelOf( item ) )"></div>
+					<div class="names">
+						<label class="name">@item.Label</label>
+						<label class="soft">@Describe( item )</label>
+					</div>
+					@{ var price = RPShop.PriceOf( item, Single ); }
+					<div class="button @( Me.RPMoney >= price ? "main" : "off" )" style="background-color: @( Me.RPMoney >= price ? RPInterface.Config.AccentColor : "#0004" )" onclick=@( () => Buy( item ) )>
+						<label>@( $"{RPInterface.L( "ui_buy" )}  {WhiteRP.FormatMoney( price )}" )</label>
+					</div>
+				</div>
+			}
+		</div>
+	}
+	@if ( open.Count < items.Count )
+	{
+		<div class="category"><div class="mark"></div><label>@RPInterface.L( "Reserved for other jobs" )</label></div>
+		<div class="cards">
+			@foreach ( var item in items.Except( open ) )
+			{
+				<div class="product closed" style="background-color: @RPInterface.Config.PanelLightColor" @key="item.Name">
+					<div class="picture" style="background-image: url( thumb:@RPInterface.ModelOf( item ) )"></div>
+					<div class="names">
+						<label class="name">@item.Label</label>
+						<label class="soft">@RPShop.WhyNot( Me, item, Single )</label>
+					</div>
+				</div>
+			}
+		</div>
+	}
+</root>
+
+@code
+{
+	[Parameter] public string Kind { get; set; }
+
+	static PlayerData Me => RPInterface.Me;
+	bool Single => Kind == "weapons";
+	RPCategory Category( string name ) => WhiteRP.Categories.FirstOrDefault( x => x.Categorises == Kind && WhiteRP.Same( x.Name, name ) );
+
+	public static IEnumerable<RPBuyable> List( string kind ) => kind switch
+	{
+		"entities" => WhiteRP.Entities.Where( x => !x.NotForSale ),
+		"weapons" => WhiteRP.Shipments.Where( x => x.Separate || x.NoShip ),
+		"shipments" => WhiteRP.Shipments.Where( x => !x.NoShip ),
+		"ammo" => WhiteRP.Ammo,
+		"food" => WhiteRP.Food,
+		_ => []
+	};
+
+	string Describe( RPBuyable item )
+	{
+		if ( !string.IsNullOrEmpty( item.Description ) ) return RPInterface.L( item.Description );
+		return item switch
+		{
+			RPShipment shipment when !Single => RPInterface.L( "Crate of {0}", shipment.Amount ),
+			RPAmmo ammo => RPInterface.L( "{0} rounds", ammo.Amount ),
+			RPFood food => $"{RPInterface.L( "ui_hunger" )} +{food.Energy}",
+			_ => ""
+		};
+	}
+
+	void Buy( RPBuyable item )
+	{
+		var command = Kind switch { "entities" => "buy", "weapons" => "buygun", "shipments" => "buyshipment", "ammo" => "buyammo", _ => "buyfood" };
+		RPInterface.Run( $"/{command} {(item is RPEntity entity ? entity.Command : item.Name)}" );
+	}
+
+	protected override int BuildHash() => HashCode.Combine( Kind, Me?.RPMoney, Me?.RPJobCommand, Me?.RPLicense, Me?.RPArrested, WhiteRP.Revision, RealTime.Now.FloorToInt() );
+}

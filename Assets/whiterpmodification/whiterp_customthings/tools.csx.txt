@@ -1,0 +1,123 @@
+// ============================================================
+//  THE TOOLS HELD IN HAND
+//  Copy a CreateTool block, change the Command, then add it to the Weapons of a job (jobs.csx)
+//  or to c.DefaultWeapons (settings.csx) to give it to everybody.
+//
+//    Command         short and unique name
+//    Help            shown at the bottom of the screen when the tool is taken out
+//    Model, Scale    the object in the hand
+//    HandPosition, HandAngles    its place in your own hand (forward, left, up). 0 = the middle of the fist
+//    BodyPosition, BodyAngles    its place in the hand of the others. Save to see the change at once
+//    Hold            pose of the body: melee, melee_two_handed, item, pistol, shotgun, rifle, shoulder
+//    Icon            white image, 512 x 256
+//    Swing           true = wide swing (baton), false = small gesture (lockpick)
+//    Turn            true = the hand goes forward and turns, like a key in a lock
+//    Range, Delay    reach, and seconds between two uses
+//    Slot            1 to 6, SortOrder = order inside the slot
+//    OnPrimary, OnSecondary, OnReload    left click, right click, R key: ( ply, use ) => { ... }
+//        ply = who uses it     use.Target = the player aimed at (or null)
+//        use.Door = the door   use.Object = what was hit   use.Position = where
+//
+//  Ready to use:
+//    WhiteRP.LockDoor( ply, use, true )     WhiteRP.PickLock( ply, use )     WhiteRP.RamDoor( ply, use )
+//    WhiteRP.CrackKeypad( ply, use )
+//    WhiteRP.Arrest( ply, use.Target )      WhiteRP.Release( ply, use.Target )
+//    WhiteRP.Stun( use.Target, 5 )          WhiteRP.Damage( use.Target, 10, ply )
+//    WhiteRP.Heal( ply, use.Target )        WhiteRP.SearchPlayer( ply, use.Target )
+//    WhiteRP.TakeWeapons( ply, use.Target ) WhiteRP.GiveWeaponsBack( ply, use.Target )
+//    WhiteRP.StoreInPocket( ply, use )      WhiteRP.TakeFromPocket( ply )           WhiteRP.OpenPocket( ply )
+//    WhiteRP.SwitchTool( ply, "keys" )      WhiteRP.PlaySound( "sounds/whiterp/zap.vsnd", use.Position )
+//    WhiteRP.StartWork( ply, "Digging", 5, () => WhiteRP.AddMoney( ply, 50 ) )   a bar on the screen, moving cancels it
+// ============================================================
+
+WhiteRP.CreateTool( "Keys", new RPTool
+{
+    Command = "keys", SortOrder = 1, Help = "Left click: lock. Right click: unlock.",
+    Model = "models/whiterp/keys.vmdl", Icon = "ui/weapons/whiterp/keys.png",
+    Turn = true,
+    OnPrimary = ( ply, use ) => WhiteRP.LockDoor( ply, use, true ),
+    OnSecondary = ( ply, use ) => WhiteRP.LockDoor( ply, use, false )
+} );
+
+WhiteRP.CreateTool( "Pocket", new RPTool
+{
+    Command = "pocket", SortOrder = 10, Help = "Left click: put away. Right click: take out the last one. R: open the pocket.",
+    Model = "models/whiterp/pocket.vmdl", Icon = "ui/weapons/whiterp/pocket.png",
+    HandAngles = new( 0, 180, 0 ), Range = 130, Delay = 0.4f,
+    OnPrimary = ( ply, use ) => WhiteRP.StoreInPocket( ply, use ),
+    OnSecondary = ( ply, use ) => WhiteRP.TakeFromPocket( ply ),
+    OnReload = ( ply, use ) => WhiteRP.OpenPocket( ply )
+} );
+
+WhiteRP.CreateTool( "Lockpick", new RPTool
+{
+    Command = "lockpick", SortOrder = 2, Help = "Left click: pick a lock.",
+    Model = "models/whiterp/lockpick.vmdl", Icon = "ui/weapons/whiterp/lockpick.png",
+    OnPrimary = ( ply, use ) => WhiteRP.PickLock( ply, use )
+} );
+
+WhiteRP.CreateTool( "Keypad cracker", new RPTool
+{
+    Command = "cracker", SortOrder = 9, Help = "Left click: crack a keypad.",
+    Model = "models/whiterp/cracker.vmdl", Icon = "ui/weapons/whiterp/cracker.png",
+    OnPrimary = ( ply, use ) => WhiteRP.CrackKeypad( ply, use )
+} );
+
+WhiteRP.CreateTool( "Battering ram", new RPTool
+{
+    Command = "ram", SortOrder = 3, Help = "Left click: break down a suspect's door.",
+    Model = "models/whiterp/ram.vmdl", Icon = "ui/weapons/whiterp/ram.png",
+    Swing = true, Delay = 1, Hold = "shotgun",
+    OnPrimary = ( ply, use ) => WhiteRP.RamDoor( ply, use )
+} );
+
+WhiteRP.CreateTool( "Arrest baton", new RPTool
+{
+    Command = "arrest", SortOrder = 4, Help = "Left click: arrest. Right click: release baton.",
+    Model = "models/whiterp/baton_arrest.vmdl", Icon = "ui/weapons/whiterp/baton_arrest.png",
+    Swing = true,
+    OnPrimary = ( ply, use ) => WhiteRP.Arrest( ply, use.Target ),
+    OnSecondary = ( ply, use ) => WhiteRP.SwitchTool( ply, "release" )
+} );
+
+WhiteRP.CreateTool( "Release baton", new RPTool
+{
+    Command = "release", SortOrder = 5, Help = "Left click: release. Right click: arrest baton.",
+    Model = "models/whiterp/baton_release.vmdl", Icon = "ui/weapons/whiterp/baton_release.png",
+    Swing = true,
+    OnPrimary = ( ply, use ) => WhiteRP.Release( ply, use.Target ),
+    OnSecondary = ( ply, use ) => WhiteRP.SwitchTool( ply, "arrest" )
+} );
+
+WhiteRP.CreateTool( "Stun baton", new RPTool
+{
+    Command = "stun", SortOrder = 6, Help = "Left click: stun. Right click: hit.",
+    Model = "models/whiterp/stunstick.vmdl", Icon = "ui/weapons/whiterp/stunstick.png",
+    Swing = true, Delay = 0.8f,
+    OnPrimary = ( ply, use ) => WhiteRP.Stun( use.Target, 5 ),
+    OnSecondary = ( ply, use ) => WhiteRP.Damage( use.Target, 10, ply )
+} );
+
+WhiteRP.CreateTool( "Weapon detector", new RPTool
+{
+    Command = "detector", SortOrder = 7, Help = "Left click: search. Right click: confiscate. R: give back.",
+    Model = "models/whiterp/weapon_checker.vmdl", Icon = "ui/weapons/whiterp/weapon_checker.png",
+    OnPrimary = ( ply, use ) => WhiteRP.SearchPlayer( ply, use.Target ),
+    OnSecondary = ( ply, use ) =>
+    {
+        if ( use.Target == null ) return;
+        // The bar stops if the other player walks away
+        WhiteRP.StartWork( ply, "Confiscating the weapons", 4, () => WhiteRP.TakeWeapons( ply, use.Target ),
+            () => WhiteRP.Body( use.Target ) != null && WhiteRP.Body( use.Target ).WorldPosition.Distance( WhiteRP.Body( ply ).WorldPosition ) < 130 );
+    },
+    OnReload = ( ply, use ) => WhiteRP.GiveWeaponsBack( ply, use.Target )
+} );
+
+WhiteRP.CreateTool( "Medical kit", new RPTool
+{
+    Command = "medical", SortOrder = 8, Help = "Left click: heal someone. Right click: heal yourself.",
+    Model = "models/sbox/pickups/healthkit/healthkit.vmdl", Icon = "ui/weapons/whiterp/medical.png", Scale = 0.5f,
+    HandPosition = new( 2.9f, 1.2f, 0.3f ), HandAngles = new( 0, 0, 90 ), BodyPosition = new( 2.9f, 1.2f, 0.3f ), BodyAngles = new( 0, 0, 90 ),
+    OnPrimary = ( ply, use ) => WhiteRP.Heal( ply, use.Target ),
+    OnSecondary = ( ply, use ) => WhiteRP.Heal( ply, ply )
+} );

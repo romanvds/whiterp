@@ -1,0 +1,116 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="jobs">
+	<div class="list scroll">
+		@foreach ( var group in WhiteRP.Jobs.GroupBy( x => x.Category ).OrderBy( x => Category( x.Key )?.SortOrder ?? 100 ) )
+		{
+			<div class="category">
+				<div class="mark" style="background-color: @( Category( group.Key )?.Color ?? "#8a8f98" )"></div>
+				<label>@RPInterface.L( group.Key )</label>
+			</div>
+			@foreach ( var job in group )
+			{
+				<div class="job @( job == Selected ? "selected" : "" ) @( RPActions.WhyNotJob( Me, job ) is null || job == Me.RPJob ? "" : "closed" )" @key="job.Command" onclick=@( () => _selected = job.Command )>
+					<div class="picture" style="background-color: @job.Color"><i>@job.Icon</i></div>
+					<div class="names">
+						<label class="name">@job.Label</label>
+						<label class="soft">@( $"{L( "ui_salary" )} {WhiteRP.FormatMoney( job.Salary )}" )</label>
+					</div>
+					@if ( job.Vote )
+					{
+						<i class="soft">how_to_vote</i>
+					}
+					@if ( job.Admin > 0 )
+					{
+						<i class="soft">shield_person</i>
+					}
+					<label class="slots">@Places( job )</label>
+				</div>
+			}
+		}
+	</div>
+	@if ( Selected is { } shown )
+	{
+		var why = RPActions.WhyNotJob( Me, shown );
+		<div class="detail" style="background-color: @RPInterface.Config.PanelLightColor">
+			<div class="band" style="background-color: @shown.Color"></div>
+			<RPOutfitPreview class="preview" Job=@shown.Command />
+			<label class="title">@shown.Label</label>
+			<label class="text">@L( shown.Description )</label>
+			<div class="facts">
+				<div class="fact"><label class="soft">@L( "ui_salary" )</label><label>@WhiteRP.FormatMoney( shown.Salary )</label></div>
+				<div class="fact"><label class="soft">@L( "ui_slots" )</label><label>@Places( shown )</label></div>
+				@if ( shown.Armor > 0 )
+				{
+					<div class="fact"><label class="soft">@L( "ui_armor" )</label><label>@shown.Armor</label></div>
+				}
+			</div>
+			@if ( shown.Weapons.Count > 0 || shown.HasLicense )
+			{
+				<div class="equipment">
+					@foreach ( var path in shown.Weapons )
+					{
+						var weapon = RPInterface.Weapon( path );
+						<div class="item" tooltip=@weapon.Name>
+							@if ( weapon.Icon is not null )
+							{
+								<Image Texture=@weapon.Icon />
+							}
+							else
+							{
+								<label>@weapon.Name</label>
+							}
+						</div>
+					}
+					@if ( shown.HasLicense )
+					{
+						<div class="item" tooltip=@L( "ui_license" )><i>badge</i></div>
+					}
+				</div>
+			}
+			@if ( shown == Me.RPJob )
+			{
+				<div class="button off"><label>@L( "ui_current" )</label></div>
+			}
+			else if ( why is not null )
+			{
+				<div class="button off"><label>@why</label></div>
+			}
+			else
+			{
+				<div class="button main" style="background-color: @RPInterface.Config.AccentColor" onclick=@( () => Take( shown ) )><label>@L( shown.Vote && PlayerData.All.Count() > 1 ? "ui_vote" : "ui_become" )</label></div>
+			}
+		</div>
+	}
+</root>
+
+@code
+{
+	string _selected;
+
+	static PlayerData Me => RPInterface.Me;
+	static string L( string key, params object[] args ) => RPInterface.L( key, args );
+	RPJob Selected => WhiteRP.GetJob( _selected ) ?? Me.RPJob;
+	static RPCategory Category( string name ) => WhiteRP.Categories.FirstOrDefault( x => x.Categorises == "jobs" && WhiteRP.Same( x.Name, name ) );
+	static string Places( RPJob job ) => RPActions.Slots( job ) is > 0 and var slots ? $"{RPActions.CountJob( job )} / {slots}" : $"{RPActions.CountJob( job )}";
+
+	static void Take( RPJob job )
+	{
+		RPInterface.Run( $"/{job.Command}" );
+		RPInterface.CloseAll();
+	}
+
+	protected override int BuildHash()
+	{
+		var hash = new HashCode();
+		hash.Add( _selected );
+		hash.Add( WhiteRP.Revision );
+		hash.Add( Me?.RPArrested );
+		hash.Add( RealTime.Now.FloorToInt() );
+		foreach ( var ply in PlayerData.All ) hash.Add( ply.RPJobCommand );
+		return hash.ToHashCode();
+	}
+}

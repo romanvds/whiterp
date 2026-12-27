@@ -1,0 +1,288 @@
+// The main colors come from whiterp_config/settings.csx. Here: the layout.
+$line: rgba( 255, 255, 255, 0.07 );
+$soft: rgba( 236, 234, 228, 0.55 );
+$title: "Roboto";
+
+RPScreen
+{
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	font-family: "Roboto";
+	font-size: 16px;
+	font-weight: 400;
+
+	i { font-family: "Material Symbols Outlined"; font-size: 22px; font-variation-settings: 'FILL' 1, 'wght' 400, 'opsz' 24; flex-shrink: 0; }
+	.soft { color: $soft; }
+	.heading { font-family: $title; font-weight: 700; font-size: 21px; }
+	.names { flex-direction: column; flex-grow: 1; flex-shrink: 1; min-width: 0px; }
+	.text { white-space: normal; line-height: 22px; flex-shrink: 1; }
+	.scroll { overflow-y: scroll; }
+	img { background-size: cover; border-radius: 3px; flex-shrink: 0; }
+
+	.key
+	{
+		background-color: rgba( 255, 255, 255, 0.13 );
+		border-radius: 3px;
+		padding: 2px 8px;
+		font-weight: 700;
+		justify-content: center;
+	}
+
+	.button
+	{
+		align-items: center;
+		gap: 10px;
+		padding: 10px 14px;
+		border-radius: 3px;
+		background-color: rgba( 255, 255, 255, 0.07 );
+		border: 1px solid $line;
+		cursor: pointer;
+		font-weight: 500;
+		flex-shrink: 0;
+
+		&:hover { background-color: rgba( 255, 255, 255, 0.15 ); sound-in: ui.hover; }
+		&:active { sound-in: ui.select; }
+		&.admin i { color: #e0a33c; }
+		&.main { justify-content: center; color: #16130c; font-weight: 700; &:hover { filter: brightness( 1.15 ); } }
+		&.off { justify-content: center; color: $soft; pointer-events: none; background-color: rgba( 0, 0, 0, 0.25 ); text-align: center; label { white-space: normal; } }
+	}
+
+	.close { cursor: pointer; padding: 4px; border-radius: 3px; color: $soft; &:hover { color: white; background-color: rgba( 255, 255, 255, 0.1 ); } }
+	.topbar { align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid $line; flex-shrink: 0; }
+	.server { font-family: $title; font-weight: 700; font-size: 26px; }
+
+	.track { height: 8px; flex-grow: 1; background-color: rgba( 0, 0, 0, 0.5 ); border-radius: 2px; overflow: hidden; .fill { height: 100%; } }
+
+	.category
+	{
+		align-items: center;
+		gap: 10px;
+		margin: 14px 0 8px 0;
+		flex-shrink: 0;
+		font-family: $title;
+		font-weight: 700;
+		font-size: 18px;
+		.mark { width: 4px; height: 18px; background-color: #8a8f98; }
+	}
+}
+
+// Dark background behind a window
+.shade
+{
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	align-items: center;
+	justify-content: center;
+	background-color: rgba( 0, 0, 0, 0.55 );
+	pointer-events: all;
+	&.light { background-color: rgba( 0, 0, 0, 0.25 ); }
+}
+
+.window { flex-direction: column; border-radius: 5px; border: 1px solid rgba( 255, 255, 255, 0.09 ); box-shadow: 0 12px 40px rgba( 0, 0, 0, 0.5 ); overflow: hidden; }
+
+// ------------------------------------------------------------------ HUD
+RPHud
+{
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+
+	.messages { position: absolute; top: 24px; width: 100%; flex-direction: column; align-items: center; gap: 8px; }
+	.message { align-items: center; gap: 12px; padding: 10px 20px; border-radius: 4px; font-size: 19px; font-weight: 500; max-width: 900px; label { white-space: normal; } &.admin { border-left: 4px solid; } }
+
+	.agenda
+	{
+		position: absolute; top: 32px; left: 32px; width: 360px; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 4px;
+		.title { font-family: "Roboto"; font-weight: 700; font-size: 18px; }
+	}
+
+	.card
+	{
+		position: absolute; left: 32px; bottom: 32px; width: 370px; border-radius: 5px; overflow: hidden;
+		.strip { width: 6px; flex-shrink: 0; }
+		.inside { flex-direction: column; flex-grow: 1; }
+		.who { align-items: center; gap: 12px; padding: 12px 14px 10px 14px; }
+		.avatar { width: 52px; height: 52px; }
+		.name { font-family: "Roboto"; font-weight: 700; font-size: 23px; line-height: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.job { font-size: 16px; font-weight: 500; }
+		.mark { font-size: 27px; }
+		.bars { flex-direction: column; gap: 7px; padding: 2px 14px 13px 14px; }
+		.bar { align-items: center; gap: 10px; i { font-size: 18px; } .value { width: 34px; justify-content: flex-end; font-weight: 700; font-size: 15px; } }
+		.fill { transition: width 0.2s ease-out; }
+		.money { align-items: center; justify-content: space-between; padding: 9px 14px; font-size: 15px; }
+		.amount { font-family: "Roboto"; font-weight: 700; font-size: 25px; }
+	}
+
+	.ammo
+	{
+		position: absolute; right: 32px; bottom: 32px; min-width: 170px; flex-direction: column; align-items: flex-end; padding: 10px 18px; border-radius: 5px;
+		.weapon { font-size: 15px; color: $soft; }
+		.count { align-items: flex-end; gap: 8px; font-family: "Roboto"; font-weight: 700; }
+		.clip { font-size: 44px; line-height: 46px; }
+		.reserve { font-size: 23px; line-height: 34px; color: $soft; }
+	}
+
+	.stun { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: white; }
+
+	.work
+	{
+		position: absolute; left: 50%; bottom: 120px; transform: translateX( -50% ); width: 420px; flex-direction: column; align-items: center; gap: 9px; padding: 13px 20px; border-radius: 4px; text-align: center; font-weight: 500;
+		.track { width: 100%; flex-grow: 0; }
+		.title { font-weight: 700; font-size: 20px; }
+		&.hint { gap: 3px; label { white-space: normal; } }
+	}
+
+	.aim
+	{
+		position: absolute; left: 50%; bottom: 56px; transform: translateX( -50% ); flex-direction: column; align-items: center; gap: 1px; padding: 6px 14px; border-radius: 4px; text-align: center; font-size: 14px;
+		.title { font-family: "Roboto"; font-weight: 700; font-size: 16px; }
+		.soft { font-size: 12px; }
+		&.player { padding: 0; opacity: 0.75; text-shadow: 1px 1px 3px rgba( 0, 0, 0, 0.9 ); }
+	}
+}
+
+RPVoteCard
+{
+	position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+	.vote { position: absolute; left: 32px; top: 38%; width: 340px; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 5px; border: 1px solid $line; }
+	.question { white-space: normal; font-size: 18px; line-height: 23px; font-weight: 500; }
+	.track { flex-grow: 0; height: 5px; }
+	.answers { gap: 22px; align-items: center; }
+	.answer { gap: 8px; align-items: center; }
+}
+
+// ------------------------------------------------------------------ Main menu
+.menu
+{
+	width: 1280px; height: 800px; flex-direction: row;
+
+	.sidebar
+	{
+		width: 250px; flex-direction: column; flex-shrink: 0; padding: 20px 12px; gap: 3px;
+		.server { padding: 0 8px 14px 8px; }
+		.profile { align-items: center; gap: 12px; padding: 12px 8px 18px 8px; img { width: 56px; height: 56px; } label { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .heading { font-size: 19px; } }
+	}
+
+	.tab
+	{
+		align-items: center; gap: 13px; padding: 10px 12px; border-radius: 3px; cursor: pointer; font-weight: 500; flex-shrink: 0;
+		.count { margin-left: auto; font-size: 14px; opacity: 0.6; }
+		&:hover { filter: brightness( 1.25 ); sound-in: ui.hover; }
+		&.active { color: #16130c; font-weight: 700; }
+	}
+
+	.page { flex-direction: column; flex-grow: 1; flex-shrink: 1; min-width: 0px; }
+}
+
+RPJobsTab
+{
+	flex-grow: 1; flex-shrink: 1; min-height: 0px;
+
+	.list { flex-direction: column; flex-grow: 1; flex-shrink: 1; padding: 4px 20px 20px 20px; }
+
+	.job
+	{
+		align-items: center; gap: 14px; padding: 8px 14px 8px 8px; margin-bottom: 5px; border-radius: 4px; cursor: pointer; flex-shrink: 0; border: 1px solid $line; background-color: rgba( 255, 255, 255, 0.03 );
+		.picture { width: 44px; height: 44px; border-radius: 3px; align-items: center; justify-content: center; color: rgba( 0, 0, 0, 0.75 ); i { font-size: 27px; } }
+		.name { font-size: 18px; font-weight: 500; }
+		.soft { font-size: 14px; }
+		.slots { font-family: "Roboto"; font-weight: 700; font-size: 19px; min-width: 46px; justify-content: flex-end; }
+		&:hover { background-color: rgba( 255, 255, 255, 0.09 ); sound-in: ui.hover; }
+		&.selected { background-color: rgba( 255, 255, 255, 0.13 ); border-color: rgba( 255, 255, 255, 0.3 ); }
+		&.closed { opacity: 0.5; }
+	}
+
+	.detail
+	{
+		position: relative; width: 400px; flex-shrink: 0; flex-direction: column; gap: 10px; padding: 16px 22px 20px 22px;
+		.band { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+		.preview { flex-grow: 1; flex-shrink: 1; min-height: 160px; cursor: pointer; }
+		.title { font-family: "Roboto"; font-weight: 700; font-size: 30px; line-height: 32px; }
+		.text { color: rgba( 236, 234, 228, 0.8 ); }
+		.facts { gap: 28px; .fact { flex-direction: column; font-weight: 700; .soft { font-weight: 400; font-size: 14px; } } }
+		.equipment { gap: 8px; .item { height: 46px; min-width: 60px; padding: 6px 12px; align-items: center; justify-content: center; border-radius: 3px; background-color: rgba( 0, 0, 0, 0.3 ); } image { height: 32px; width: 80px; background-size: contain; background-position: center; background-repeat: no-repeat; } }
+		.button { margin-top: 6px; font-size: 18px; padding: 13px; }
+	}
+}
+
+RPShopTab
+{
+	flex-direction: column; flex-grow: 1; flex-shrink: 1; min-height: 0px; padding: 4px 20px 20px 20px;
+	.empty { padding: 26px 0 6px 0; color: $soft; font-size: 18px; }
+	.cards { flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
+	.product
+	{
+		width: 235px; flex-direction: column; border-radius: 4px; padding: 12px; gap: 10px; border: 1px solid $line;
+		.picture { height: 120px; background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 3px; background-color: rgba( 0, 0, 0, 0.28 ); }
+		.name { font-size: 18px; font-weight: 700; }
+		.soft { font-size: 14px; white-space: normal; line-height: 18px; }
+		.button { padding: 9px; }
+		&.closed { opacity: 0.45; }
+	}
+}
+
+RPCityTab, RPHelpTab
+{
+	flex-grow: 1; flex-shrink: 1; min-height: 0px; gap: 16px; padding: 18px 20px; align-items: flex-start;
+	.column { flex-direction: column; gap: 16px; width: 50%; flex-shrink: 1; &.wide { width: 65%; } }
+	.block { flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 4px; border: 1px solid $line; flex-shrink: 0; }
+	.law { gap: 12px; align-items: center; .number { font-family: "Roboto"; font-weight: 700; font-size: 20px; width: 22px; flex-shrink: 0; } .text { flex-grow: 1; } i { font-size: 18px; } }
+	.buttons { gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+	.person { align-items: center; gap: 12px; img { width: 38px; height: 38px; } .soft { font-size: 14px; } }
+	.command { gap: 14px; align-items: flex-start; .key { min-width: 44px; flex-shrink: 0; } .usage { width: 210px; flex-shrink: 0; font-weight: 500; white-space: normal; } .text { font-size: 15px; } }
+}
+
+RPCustomTab { flex-direction: column; flex-grow: 1; flex-shrink: 1; min-height: 0px; gap: 10px; padding: 18px 20px; }
+
+// ------------------------------------------------------------------ Players
+.board { width: 1080px; height: 700px; }
+
+RPPlayers
+{
+	flex-grow: 1; flex-shrink: 1; min-height: 0px;
+	.list { flex-direction: column; flex-grow: 1; flex-shrink: 1; padding: 10px 20px; }
+	.row
+	{
+		align-items: center; height: 46px; flex-shrink: 0; margin-bottom: 3px; padding-right: 12px; border-radius: 3px; cursor: pointer; background-color: rgba( 255, 255, 255, 0.04 );
+		.line { width: 4px; height: 100%; margin-right: 10px; }
+		.who { flex-grow: 1; align-items: center; gap: 12px; font-weight: 500; font-size: 17px; img { width: 32px; height: 32px; } i { font-size: 19px; } }
+		.job { width: 210px; flex-shrink: 0; }
+		.rank { width: 120px; flex-shrink: 0; }
+		.number { width: 64px; flex-shrink: 0; justify-content: flex-end; }
+		&:hover { background-color: rgba( 255, 255, 255, 0.1 ); }
+		&.selected { background-color: rgba( 255, 255, 255, 0.17 ); }
+		&.head { background-color: transparent; color: $soft; font-size: 14px; height: 30px; pointer-events: none; .who { padding-left: 14px; font-size: 14px; font-weight: 400; } }
+	}
+	.side { width: 280px; flex-shrink: 0; flex-direction: column; gap: 6px; padding: 14px 16px; border-left: 1px solid $line; }
+	.profile { align-items: center; gap: 12px; padding-bottom: 8px; flex-shrink: 0; img { width: 52px; height: 52px; } }
+	.button { padding: 8px 12px; i { font-size: 19px; } }
+}
+
+.actions
+{
+	width: 620px;
+	.grid { flex-wrap: wrap; gap: 8px; padding: 18px 20px; max-height: 620px; .button { width: 270px; padding: 13px 14px; } }
+}
+
+.prompt
+{
+	width: 480px; padding: 22px; gap: 16px;
+	.entry { height: 44px; padding: 0 14px; align-items: center; border-radius: 3px; background-color: rgba( 0, 0, 0, 0.4 ); border: 1px solid rgba( 255, 255, 255, 0.16 ); font-size: 17px; cursor: text; }
+	.entry.long { height: 220px; padding: 10px 14px; align-items: flex-start; white-space: pre-wrap; }
+	.choices { flex-direction: column; gap: 6px; max-height: 460px; overflow-y: scroll; }
+	.buttons { justify-content: flex-end; gap: 8px; }
+}
+
+// ------------------------------------------------------------------ An open letter
+RPLetterView .paper
+{
+	width: 520px; min-height: 420px; max-height: 760px; flex-direction: column; padding: 46px 48px 24px 48px; gap: 18px;
+	background-color: #ece5d3; color: #2b2a2c; box-shadow: 0 14px 44px rgba( 0, 0, 0, 0.55 ); border-radius: 2px;
+	.words { flex-grow: 1; flex-shrink: 1; min-height: 0px; flex-direction: column; label { white-space: pre-wrap; font-size: 20px; line-height: 29px; } }
+	.sign { font-size: 20px; font-weight: 700; justify-content: flex-end; text-align: right; flex-shrink: 0; }
+	.buttons { gap: 10px; justify-content: flex-end; flex-shrink: 0; .button { background-color: rgba( 0, 0, 0, 0.1 ); color: #2b2a2c; } }
+}

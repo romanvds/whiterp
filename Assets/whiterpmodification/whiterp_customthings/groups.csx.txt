@@ -1,0 +1,13 @@
+// Groups of jobs. The first text is the name, the others are the commands of the jobs.
+
+// Doors of the group: in game, look at a door and type /doorgroup Police
+WhiteRP.CreateDoorGroup( "Police", "police", "chief", "mayor" );
+WhiteRP.CreateDoorGroup( "City hall", "mayor" );
+WhiteRP.CreateDoorGroup( "Hospital", "medic" );
+
+// Group chat: /g message
+WhiteRP.CreateGroupChat( "Police", "police", "chief", "mayor" );
+WhiteRP.CreateGroupChat( "Family", "gangster", "thief", "boss" );
+
+// Demoted from one of these jobs = banned from the others too
+WhiteRP.CreateDemoteGroup( "Police", "police", "chief" );

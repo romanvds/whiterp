@@ -1,0 +1,100 @@
+// ============================================================
+//  ENTITIES: objects to buy and place
+//    Command, Model, Price, Max (per player), Health, Category, Description
+//    Allowed         jobs (empty = everybody)
+//    Scale, Tint     size and color
+//    PrintAmount     more than 0 = money printer
+//    PrintTime       seconds between two prints (0 = server setting)
+//    PrintOffset     where the banknotes come out: front, left, up
+//    Product         a machine that makes something for money: the Command of an entity, or the prefab of a weapon
+//    ProductCost     what it costs the owner     ProductPrice    first price for the others (changed with K)
+//    ProductMaxPrice the highest price (0 = no limit)            ProductTime     seconds to make it
+//    NotForSale      true = not in the shop, only made by a machine or given by a module
+//    NoPocket        true = does not fit in a pocket (printers and labs never do)
+//    Illegal         true = found and destroyed by a police search
+//    UseText         text shown when looking at the object
+//    OnUse           ( ply, item ) => { } when a player presses E
+//    OnThink         item => { } every second
+//    Component       the name of your own C# Component
+//  Your own model: put its path in Model. WhiteRP.L( "..." ) = text in the language of the server.
+// ============================================================
+
+WhiteRP.CreateEntity( "Money printer", new RPEntity
+{
+    Command = "printer", Category = "Money", Price = 1000, Max = 2, Health = 100,
+    Model = "models/whiterp/money_printer.vmdl",
+    Description = "Prints banknotes from time to time. Illegal, and it can overheat.",
+    PrintAmount = 180, PrintOffset = new Vector3( 13, -2.5f, 8 ), UseText = "It is running"
+} );
+
+WhiteRP.CreateEntity( "Fast money printer", new RPEntity
+{
+    Command = "printer2", Category = "Money", Price = 2500, Max = 1, Health = 150, Tint = "#d9a441",
+    Model = "models/whiterp/money_printer.vmdl",
+    Description = "More expensive, but prints every two minutes.",
+    PrintAmount = 200, PrintTime = 120, PrintOffset = new Vector3( 13, -2.5f, 8 ), UseText = "It is running",
+    Allowed = new() { "gangster", "boss", "thief" }
+} );
+
+// An example made entirely here: each player who presses E gives 5 to the owner
+WhiteRP.CreateEntity( "Tip jar", new RPEntity
+{
+    Command = "tipjar", Category = "Money", Price = 20, Max = 1,
+    Model = "models/whiterp/tip_jar.vmdl", Scale = 1.2f,
+    Description = "Passers-by leave a coin in it.",
+    UseText = "E: give 5",
+    OnUse = ( ply, item ) =>
+    {
+        if ( item.Owner == null ) return;
+        if ( item.Owner == ply ) { WhiteRP.Notify( ply, WhiteRP.L( "This is your own tip jar." ) ); return; }
+        if ( !WhiteRP.AddMoney( ply, -5 ) ) { WhiteRP.Notify( ply, WhiteRP.L( "Not enough money." ) ); return; }
+        WhiteRP.AddMoney( item.Owner, 5 );
+        WhiteRP.Notify( ply, WhiteRP.L( "You left a tip to {0}.", item.Owner.RPName ), "payments" );
+        WhiteRP.Notify( item.Owner, WhiteRP.L( "{0} left you a tip.", ply.RPName ), "payments" );
+    }
+} );
+
+WhiteRP.CreateEntity( "Gun lab", new RPEntity
+{
+    Command = "gunlab", Category = "Labs", Price = 800, Max = 1, Health = 200,
+    Model = "models/whiterp/gun_lab.vmdl",
+    Description = "Makes pistols one by one. You choose the price for your customers.",
+    Product = "weapons/usp/usp.prefab", ProductCost = 120, ProductPrice = 200, ProductMaxPrice = 1000, ProductTime = 6,
+    PrintOffset = new Vector3( 16, 1, 40 ),
+    Allowed = new() { "dealer" }
+} );
+
+WhiteRP.CreateEntity( "Drug lab", new RPEntity
+{
+    Command = "druglab", Category = "Labs", Price = 600, Max = 1, Health = 100, Illegal = true,
+    Model = "models/whiterp/drug_lab.vmdl",
+    Description = "Makes drugs to use or to sell. Illegal.",
+    Product = "drugs", ProductCost = 50, ProductPrice = 120, ProductMaxPrice = 1000, ProductTime = 8,
+    PrintOffset = new Vector3( 15, 2, 36 ),
+    Allowed = new() { "gangster", "boss" }
+} );
+
+// Made by the drug lab. 60 seconds, 20 % faster, 25 % less damage, then 20 seconds tired
+WhiteRP.CreateEntity( "Drugs", new RPEntity
+{
+    Command = "drugs", Max = 10, Health = 20, NotForSale = true, Illegal = true,
+    Model = "models/whiterp/drugs.vmdl", Scale = 1.4f,
+    UseText = "E: take it",
+    OnUse = ( ply, item ) => { if ( WhiteRP.TakeDrug( ply, 60, 1.2f, 0.25f, 20 ) ) item.Remove(); }
+} );
+
+WhiteRP.CreateEntity( "First aid kit", new RPEntity
+{
+    Command = "medkit", Category = "Health", Price = 120, Max = 3,
+    Model = "models/sbox/pickups/healthkit/healthkit.vmdl",
+    Description = "Gives 50 health to whoever uses it.",
+    UseText = "E: heal yourself",
+    Allowed = new() { "medic" },
+    OnUse = ( ply, item ) =>
+    {
+        var body = WhiteRP.Body( ply );
+        if ( body == null || body.Health >= body.MaxHealth ) { WhiteRP.Notify( ply, WhiteRP.L( "You do not need healing." ) ); return; }
+        body.Health = Math.Min( body.MaxHealth, body.Health + 50 );
+        item.Remove();
+    }
+} );

@@ -1,0 +1,34 @@
+// ============================================================
+//  YOUR OWN ADDITIONS
+//  Each .csx file in this folder is loaded by itself.
+//  A .server.csx file stays on the server, players do not see it.
+// ============================================================
+
+// --- A command: /dice
+WhiteRP.AddChatCommand( "dice", "Roll a die", ( ply, args ) =>
+{
+    var body = WhiteRP.Body( ply );
+    if ( body == null ) return;
+    WhiteRP.Chat( WhiteRP.L( "{0} rolls a die and gets {1}.", ply.RPName, Game.Random.Int( 1, 6 ) ) );
+} );
+
+// --- React to what happens. e.Cancel = true stops the action.
+// Events: PlayerInitialSpawn, PlayerSpawn, PlayerDeath, PlayerDisconnected, PlayerSay,
+//   PlayerSalary, PlayerCanChangeJob, PlayerChangedJob, PlayerCanBuy, PlayerBought,
+//   PlayerArrested, PlayerUnArrested, PlayerWanted, PlayerUnWanted,
+//   KeypadOpened, KeypadRefused, KeypadCrack, SecretDoorOpened,
+//   PlayerCanPocket, LabUsed, DrugTaken, LetterWritten, ChequeWritten, PlayerAfk, PlayerBack,
+//   HitRequested, HitAccepted, HitCompleted, HitFailed,
+//   DoorBought, DoorSold, MoneyDropped, PrinterPrinted, LockdownStarted, LockdownEnded
+//
+// Double salary for the police:
+// WhiteRP.HookAdd( "PlayerSalary", "police_bonus", e =>
+// {
+//     if ( e.Job.Police ) e.Amount *= 2;
+// } );
+
+// --- A tab in the menu
+// WhiteRP.AddF4Tab( "Discord", "forum", panel =>
+// {
+//     panel.AddChild( new Sandbox.UI.Label { Text = "Join us: discord.gg/..." } );
+// } );

@@ -1,0 +1,94 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits PanelComponent
+
+<root style="color: @RPInterface.Config.TextColor">
+	@if ( RPInterface.Config.HudEnabled )
+	{
+		<RPHud />
+	}
+	<RPVoteCard />
+	@if ( RPInterface.ScoreboardOpen )
+	{
+		<div class="shade light">
+			<div class="window board" style="background-color: @RPInterface.Config.PanelColor">
+				<div class="topbar">
+					<label class="server">@RPInterface.Config.ServerName</label>
+					<label class="soft">@RPInterface.L( "{0} online", Connection.All.Count )</label>
+				</div>
+				<RPPlayers />
+			</div>
+		</div>
+	}
+	@if ( RPInterface.MenuOpen )
+	{
+		<RPMenu />
+	}
+	@if ( RPInterface.ActionsOpen )
+	{
+		<RPActionMenu />
+	}
+	@if ( RPInterface.Letter.IsValid() )
+	{
+		<RPLetterView />
+	}
+	@if ( RPInterface.Question is { } question )
+	{
+		<RPPromptBox @key="question" Question=@question />
+	}
+</root>
+
+@code
+{
+	bool _boardByKey;
+
+	protected override void OnUpdate()
+	{
+		if ( Input.EscapePressed && (RPInterface.Question is not null || RPInterface.MenuOpen || RPInterface.ActionsOpen || RPInterface.Letter.IsValid()) )
+		{
+			Input.EscapePressed = false;
+			if ( RPInterface.Question is not null ) RPInterface.CloseQuestion();
+			else RPInterface.CloseAll();
+		}
+
+		if ( RPInterface.Config.HudEnabled ) UpdateBoard();
+		if ( RPInterface.Typing ) return;
+
+		if ( Input.Pressed( "RpYes" ) ) RPVotes.Reply( true );
+		if ( Input.Pressed( "RpNo" ) ) RPVotes.Reply( false );
+		if ( Input.Pressed( "RpLock" ) ) RPInterface.Run( "/lock" );
+		if ( Input.Pressed( "RpMenu" ) ) Toggle( RPInterface.Tab );
+		if ( Input.Pressed( "RpHelp" ) ) Toggle( "help" );
+		if ( !Input.Pressed( "RpActions" ) ) return;
+
+		if ( RPInterface.ActionsOpen ) { RPInterface.CloseAll(); return; }
+		var body = Player.FindLocalPlayer();
+		RPInterface.OpenActions( RPWorld.DoorAimed( body )?.GameObject ?? RPWorld.PlayerAimed( body )?.GameObject ?? MyLab( body )?.GameObject );
+	}
+
+	/// <summary>Your own lab: the menu is used to change its price.</summary>
+	static RPLab MyLab( Player body ) => RPWorld.ItemAimed( body ) is RPLab lab && lab.OwnerName == RPInterface.Me?.RPName ? lab : null;
+
+	static void Toggle( string tab )
+	{
+		if ( RPInterface.MenuOpen && RPInterface.Tab == tab ) RPInterface.CloseAll();
+		else RPInterface.OpenMenu( tab );
+	}
+
+	/// <summary>The player list stays while Tab is held, or while a question is open.</summary>
+	void UpdateBoard()
+	{
+		if ( Input.Pressed( "Score" ) && !RPInterface.MenuOpen && !RPInterface.ActionsOpen )
+		{
+			RPInterface.ScoreboardOpen = _boardByKey = true;
+		}
+		if ( !_boardByKey || Input.Down( "Score" ) || RPInterface.Question is not null ) return;
+		_boardByKey = false;
+		RPInterface.ScoreboardOpen = false;
+	}
+
+	protected override void OnDisabled() => RPInterface.CloseAll();
+
+	protected override int BuildHash() => HashCode.Combine( RPInterface.MenuOpen, RPInterface.ActionsOpen, RPInterface.ScoreboardOpen, RPInterface.Question, RPInterface.Letter.IsValid(), WhiteRP.Revision, Connection.All.Count );
+}

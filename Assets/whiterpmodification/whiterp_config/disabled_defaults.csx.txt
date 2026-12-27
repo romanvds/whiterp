@@ -1,0 +1,7 @@
+// Turns parts of WhiteRP off. Remove the // at the start of a line to use it.
+
+// Commands to turn off (the full list is in the help of the menu)
+// WhiteRP.DisableCommand( "lottery", "demote" );
+
+// Menu tabs to hide: jobs, entities, weapons, shipments, ammo, food, city, players, help
+// WhiteRP.DisableF4Tab( "food" );

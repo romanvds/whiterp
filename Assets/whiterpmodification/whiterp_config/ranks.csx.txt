@@ -1,0 +1,23 @@
+// The ranks of the server. Level: a rank can only act on lower ranks.
+//
+// Permissions:
+//   kick, ban, goto, bring, freeze, slay, heal, god, noclip, setjob, setmoney,
+//   setname, arrest, announce, setrank, map, reload        "*" = everything
+//
+// SandboxAdmin = true: can spawn weapons, entities and NPCs, and change the settings of the Q menu.
+
+WhiteRP.CreateRank( "superadmin", new RPRank { Title = "Superadmin", Color = "#e0a33c", Level = 3, SandboxAdmin = true, Permissions = new() { "*" } } );
+
+WhiteRP.CreateRank( "admin", new RPRank
+{
+    Title = "Admin", Color = "#d9604f", Level = 2, SandboxAdmin = true,
+    Permissions = new() { "kick", "ban", "goto", "bring", "freeze", "slay", "heal", "god", "noclip", "setjob", "setname", "arrest", "announce" }
+} );
+
+WhiteRP.CreateRank( "moderator", new RPRank
+{
+    Title = "Moderator", Color = "#5b9bd5", Level = 1,
+    Permissions = new() { "kick", "goto", "bring", "freeze", "noclip", "arrest" }
+} );
+
+WhiteRP.CreateRank( "user", new RPRank { Title = "Player", Level = 0 } );

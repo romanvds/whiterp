@@ -1,0 +1,43 @@
+[h1]WhiteRP: a DarkRP-style roleplay gamemode you can change completely[/h1]
+No locked scripts. Pick a job, earn your salary, buy a door, open a shop, print money, or arrest the people who do.
+
+[b]This is a first beta: please report any bug in the comments.[/b]
+
+[h2]Your server, your rules[/h2]
+[list]
+[*]Jobs, prices, entities, doors, laws, ranks and every text are plain files you can open and edit.
+[*]Write your own scripts: new commands, menu tabs, entities and events.
+[*]Save a file and the server reloads it in two seconds. No restart.
+[/list]
+
+[h2]What you play[/h2]
+[list]
+[*]12 jobs: citizen, police, chief, mayor, medic, gun dealer, hitman and more.
+[*]Doors to buy, share, lock, lockpick and break down with a warrant.
+[*]Base building: fading doors, keypads, buttons and keypad crackers.
+[*]Money printers, weapon shipments, gun lab, drug lab, food and hunger.
+[*]Hitman contracts: the money is kept safe until the job is done, or given back.
+[*]Police: wanted notices, warrants, arrests and a jail.
+[*]A mayor who writes the laws and puts them up on boards around the city.
+[*]Letters, cheques, votes, agendas, group chats and admin tools.
+[*]The Sandbox building tools are included.
+[/list]
+
+[h2]Languages[/h2]
+English, French, Spanish, Portuguese, German, Italian, Polish, Turkish, Russian, Arabic and Chinese.
+
+[h2]Controls[/h2]
+[list]
+[*][b]J[/b]: Main menu
+[*][b]K[/b]: Actions on the door or player you look at
+[*][b]L[/b]: Lock or unlock a door
+[*][b]H[/b]: Help and commands
+[*][b]O / P[/b]: Vote yes / no
+[*][b]Q[/b]: Building menu
+[*][b]TAB[/b]: Players
+[*][b]ENTER[/b]: Chat
+[*][b]V[/b]: Voice
+[/list]
+
+[h2]Credits[/h2]
+Built on the Sandbox gamemode by Facepunch (MIT). Default map: RP Rockford, credits Statua.

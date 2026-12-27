@@ -1,0 +1,111 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using Sandbox.Mapping;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shade light">
+	<div class="window actions" style="background-color: @RPInterface.Config.PanelColor">
+		<div class="topbar">
+			<label class="heading">@RPInterface.L( Title )</label>
+			<div class="close" onclick=@( () => RPInterface.CloseAll() )><i>close</i></div>
+		</div>
+		<div class="grid scroll">
+			@foreach ( var action in Actions() )
+			{
+				<div class="button @( action.Admin ? "admin" : "" )" onclick=@( () => Do( action.Run ) )><i>@action.Icon</i><label>@RPInterface.L( action.Label )</label></div>
+			}
+		</div>
+	</div>
+</root>
+
+@code
+{
+	static GameObject Target => RPInterface.ActionTarget;
+	static Door Door => Target.IsValid() ? Target.GetComponent<Door>() : null;
+	static PlayerData Other => Target.IsValid() ? Target.GetComponent<Player>()?.PlayerData : null;
+	static RPLab Lab => Target.IsValid() ? Target.GetComponent<RPLab>() : null;
+	static PlayerData Me => RPInterface.Me;
+
+	string Title => Door.IsValid() ? RPWorld.Current?.TitleOf( Door ) ?? "Door" : Other.IsValid() ? Other.RPName : Lab.IsValid() ? Lab.Title : Me?.RPName;
+
+	/// <summary>Closes the menu first: the action may open a question.</summary>
+	static void Do( Action run )
+	{
+		RPInterface.CloseAll();
+		run();
+	}
+
+	List<(string Icon, string Label, Action Run, bool Admin)> Actions()
+	{
+		if ( !Me.IsValid() ) return new();
+		if ( Door.IsValid() ) return DoorActions( Door );
+		if ( Other.IsValid() ) return RPInterface.PlayerActions( Other, true );
+		if ( Lab.IsValid() ) return new() { ("sell", "Set my price", () => RPInterface.Ask( "Price for the other players", $"{Lab?.Price}", x => RPInterface.Run( $"/labprice {x}" ) ), false) };
+
+		var list = new List<(string, string, Action, bool)>
+		{
+			("payments", "Drop money", () => RPInterface.Ask( "Drop money on the ground", "Amount", x => RPInterface.Run( $"/dropmoney {x}" ) ), false),
+			("backpack", RPInterface.L( "My pocket ({0}/{1})", Me.RPPocket.Count, RPInterface.Config.PocketSize ), RPInterface.OpenPocket, false),
+			("campaign", "Place an advert", () => RPInterface.Ask( "Advert", "Your message", x => RPInterface.Run( $"/advert {x}" ) ), false)
+		};
+		if ( RPInterface.Config.PocketSize <= 0 ) list.RemoveAll( x => x.Item1 == "backpack" );
+		if ( RPInterface.Config.MaxLetters > 0 )
+		{
+			list.Add( ("mail", "Write a letter", () => RPInterface.Ask( "Letter signed with your name", "Your message", x => RPInterface.Run( $"/write {x}" ), true ), false) );
+			list.Add( ("drafts", "Write an anonymous letter", () => RPInterface.Ask( "Write an anonymous letter", "Your message", x => RPInterface.Run( $"/writeanon {x}" ), true ), false) );
+		}
+		if ( Me.RPJob.Hitman )
+		{
+			list.Add( ("sell", RPInterface.L( "My contract price ({0})", WhiteRP.FormatMoney( RPHits.PriceOf( Me ) ) ), () => RPInterface.Ask( "Set my price", $"{RPHits.PriceOf( Me )}", x => RPInterface.Run( $"/hitprice {x}" ) ), false) );
+			if ( !string.IsNullOrEmpty( Me.RPHitTarget ) ) list.Add( ("cancel", "Give up my contract", () => RPInterface.Run( "/cancelhit" ), false) );
+		}
+		list.Add( ("bedtime", Me.RPAfk ? "I am back" : "Go AFK", () => RPInterface.Run( "/afk" ), false) );
+		if ( RPInterface.Config.AllowRPNames ) list.Add( ("edit", "Change name", () => RPInterface.Ask( "Your name in the city", Me.RPName, x => RPInterface.Run( $"/rpname {x}" ) ), false) );
+		if ( RPInterface.Config.AllowCustomJobs ) list.Add( ("badge", "Job title", () => RPInterface.Ask( "Title shown", Me.RPJobName, x => RPInterface.Run( $"/job {x}" ) ), false) );
+		list.Add( ("door_front", "Sell all my doors", () => RPInterface.Run( "/unownalldoors" ), false) );
+		list.Add( ("delete", "Remove my items", () => RPInterface.Run( "/sellitems" ), false) );
+		if ( WhiteRP.GroupChats.Any( x => x.Jobs.Contains( Me.RPJob.Command ) ) ) list.Add( ("groups", "Talk to the group", () => RPInterface.Ask( "Message to the group", "Your message", x => RPInterface.Run( $"/g {x}" ) ), false) );
+		if ( RPAdmin.Can( Me, "announce" ) ) list.Add( ("notifications_active", "Message on every screen", () => RPInterface.Ask( "Message to everyone", "Your message", x => RPInterface.Run( $"/announce {x}" ) ), true) );
+		if ( RPAdmin.Can( Me, "map" ) )
+		{
+			list.Add( ("lock", "Set the jail here", () => RPInterface.Run( "/jailpos" ), true) );
+			list.Add( ("add_location", "Add a jail spot", () => RPInterface.Run( "/addjailpos" ), true) );
+			list.Add( ("pin_drop", "Set a job spawn here", () => RPInterface.Choose( "Which job spawns here?", WhiteRP.Jobs.Select( x => (x.Label, x.Command) ), x => RPInterface.Run( $"/setspawn {x}" ) ), true) );
+		}
+		if ( RPAdmin.Can( Me, "reload" ) ) list.Add( ("sync", "Reload whiterpmodification", () => RPInterface.Run( "/reload" ), true) );
+		return list;
+	}
+
+	static List<(string, string, Action, bool)> DoorActions( Door door )
+	{
+		var list = new List<(string, string, Action, bool)>();
+		if ( RPWorld.Current is not { } world ) return list;
+		void Add( string icon, string label, string command ) => list.Add( (icon, label, () => RPInterface.Run( command ), false) );
+
+		var owner = world.OwnerText( door );
+		// Only the host knows who has the key: it refuses with a message if the door is not ours
+		if ( owner is null && !world.IsReserved( door ) ) Add( "shopping_cart", RPInterface.L( "Buy ({0})", WhiteRP.FormatMoney( RPInterface.Config.DoorCost ) ), "/buydoor" );
+		else Add( door.IsLocked ? "lock_open" : "lock", door.IsLocked ? "Unlock" : "Lock", "/lock" );
+
+		if ( owner is not null && owner.Split( ", " )[0] == Me.RPName )
+		{
+			Add( "sell", "Sell", "/selldoor" );
+			list.Add( ("edit", "Name the door", () => RPInterface.Ask( "Door name", "Example: Bakery", x => RPInterface.Run( $"/title {x}" ) ), false) );
+			var others = PlayerData.All.Where( x => x != Me ).Select( x => (x.RPName, $"id:{x.RPSteamId}") ).ToList();
+			if ( others.Count > 0 )
+			{
+				list.Add( ("key", "Give a key", () => RPInterface.Choose( "Give a key to", others, x => RPInterface.Run( $"/addowner {x}" ) ), false) );
+				list.Add( ("key_off", "Take back a key", () => RPInterface.Choose( "Take back the key from", others, x => RPInterface.Run( $"/removeowner {x}" ) ), false) );
+			}
+		}
+
+		if ( door.IsLocked && Me.RPJob.Lockpick ) Add( "lock_reset", "Pick the lock", "/lockpick" );
+		if ( door.IsLocked && Me.RPIsCop ) Add( "front_hand", "Break down", "/ram" );
+		if ( RPAdmin.Can( Me, "map" ) )
+			list.Add( ("domain", "Reserve for a group", () => RPInterface.Choose( "Door reserved for", WhiteRP.DoorGroups.Select( x => (x.Label, x.Name) ).Append( (RPInterface.L( "Nobody (never for sale)" ), "none") ).Append( (RPInterface.L( "Put back on sale" ), "sale") ), x => RPInterface.Run( $"/doorgroup {x}" ) ), true) );
+		return list;
+	}
+
+	protected override int BuildHash() => HashCode.Combine( Target, Me?.RPJobCommand, RealTime.Now.FloorToInt(), WhiteRP.Revision );
+}

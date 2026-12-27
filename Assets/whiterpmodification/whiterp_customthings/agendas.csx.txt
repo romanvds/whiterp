@@ -1,0 +1,5 @@
+// A text shared by a group, shown at the top left.
+// Managers: those who write it with /agenda. Listeners: those who read it.
+
+WhiteRP.CreateAgenda( "Police agenda", new RPAgenda { Managers = new() { "mayor", "chief" }, Listeners = new() { "police" } } );
+WhiteRP.CreateAgenda( "Family agenda", new RPAgenda { Managers = new() { "boss" }, Listeners = new() { "gangster", "thief" } } );

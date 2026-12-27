@@ -1,0 +1,6 @@
+// The ammo. Type: ammo/9mm, rifle, shotgun, sniper, grenade or rocket (.ammo)
+
+WhiteRP.CreateAmmo( "Pistol rounds", new RPAmmo { Type = "ammo/9mm.ammo", Amount = 30, Price = 40, Category = "Ammo" } );
+WhiteRP.CreateAmmo( "Rifle rounds", new RPAmmo { Type = "ammo/rifle.ammo", Amount = 30, Price = 60, Category = "Ammo" } );
+WhiteRP.CreateAmmo( "Shotgun shells", new RPAmmo { Type = "ammo/shotgun.ammo", Amount = 8, Price = 50, Category = "Ammo" } );
+WhiteRP.CreateAmmo( "Sniper rounds", new RPAmmo { Type = "ammo/sniper.ammo", Amount = 5, Price = 80, Category = "Ammo" } );

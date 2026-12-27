@@ -1,0 +1,14 @@
+// The titles that sort the menus. Categorises: jobs, entities, shipments, weapons, ammo or food
+
+WhiteRP.CreateCategory( "Citizens", new RPCategory { Categorises = "jobs", Color = "#7fb069", SortOrder = 1 } );
+WhiteRP.CreateCategory( "Law enforcement", new RPCategory { Categorises = "jobs", Color = "#4b83c4", SortOrder = 2 } );
+WhiteRP.CreateCategory( "Criminals", new RPCategory { Categorises = "jobs", Color = "#a05252", SortOrder = 3 } );
+
+WhiteRP.CreateCategory( "Money", new RPCategory { Categorises = "entities", Color = "#8fc46a", SortOrder = 1 } );
+WhiteRP.CreateCategory( "Labs", new RPCategory { Categorises = "entities", Color = "#9b7fd1", SortOrder = 3 } );
+WhiteRP.CreateCategory( "Health", new RPCategory { Categorises = "entities", Color = "#c8463c", SortOrder = 2 } );
+
+WhiteRP.CreateCategory( "Pistols", new RPCategory { Categorises = "weapons", Color = "#9aa3ad", SortOrder = 1 } );
+WhiteRP.CreateCategory( "Tools", new RPCategory { Categorises = "weapons", Color = "#b58a55", SortOrder = 2 } );
+WhiteRP.CreateCategory( "Rifles", new RPCategory { Categorises = "shipments", Color = "#9aa3ad", SortOrder = 1 } );
+WhiteRP.CreateCategory( "Explosives", new RPCategory { Categorises = "shipments", Color = "#c8463c", SortOrder = 2 } );
