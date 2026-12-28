@@ -7,6 +7,7 @@
 	@if ( RPInterface.Config.HudEnabled )
 	{
 		<RPHud />
+		<RPMiniMap />
 	}
 	<RPVoteCard />
 	@if ( RPInterface.ScoreboardOpen )
@@ -24,6 +25,10 @@
 	@if ( RPInterface.MenuOpen )
 	{
 		<RPMenu />
+	}
+	@if ( RPInterface.MapOpen )
+	{
+		<RPBigMap />
 	}
 	@if ( RPInterface.ActionsOpen )
 	{
@@ -45,7 +50,7 @@
 
 	protected override void OnUpdate()
 	{
-		if ( Input.EscapePressed && (RPInterface.Question is not null || RPInterface.MenuOpen || RPInterface.ActionsOpen || RPInterface.Letter.IsValid()) )
+		if ( Input.EscapePressed && (RPInterface.Question is not null || RPInterface.MenuOpen || RPInterface.ActionsOpen || RPInterface.MapOpen || RPInterface.Letter.IsValid()) )
 		{
 			Input.EscapePressed = false;
 			if ( RPInterface.Question is not null ) RPInterface.CloseQuestion();
@@ -60,6 +65,7 @@
 		if ( Input.Pressed( "RpLock" ) ) RPInterface.Run( "/lock" );
 		if ( Input.Pressed( "RpMenu" ) ) Toggle( RPInterface.Tab );
 		if ( Input.Pressed( "RpHelp" ) ) Toggle( "help" );
+		if ( Input.Pressed( RPInterface.MapAction ) ) RPInterface.ToggleMap();
 		if ( !Input.Pressed( "RpActions" ) ) return;
 
 		if ( RPInterface.ActionsOpen ) { RPInterface.CloseAll(); return; }
@@ -90,5 +96,5 @@
 
 	protected override void OnDisabled() => RPInterface.CloseAll();
 
-	protected override int BuildHash() => HashCode.Combine( RPInterface.MenuOpen, RPInterface.ActionsOpen, RPInterface.ScoreboardOpen, RPInterface.Question, RPInterface.Letter.IsValid(), WhiteRP.Revision, Connection.All.Count );
+	protected override int BuildHash() => HashCode.Combine( RPInterface.MenuOpen, HashCode.Combine( RPInterface.ActionsOpen, RPInterface.MapOpen ), RPInterface.ScoreboardOpen, RPInterface.Question, RPInterface.Letter.IsValid(), WhiteRP.Revision, Connection.All.Count );
 }

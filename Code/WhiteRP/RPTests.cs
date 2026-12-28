@@ -144,6 +144,29 @@ static class RPTests
 			Check( "commands to drop a weapon", WhiteRP.Commands.Any( x => x.Name == "drop" ) && WhiteRP.Commands.Any( x => x.Name == "dropweapon" ) );
 			Check( "door areas", area.First( x => x.Contains( new Vector3( -7194, -5380, 60 ) ) ).Locked && area.First( x => x.Contains( new Vector3( -7548, -5178, 60 ) ) ) is { Locked: false, Group: "Police" } && !area.Any( x => x.Contains( Vector3.Zero ) ) && area.All( x => WhiteRP.DoorGroups.Any( g => g.Name == x.Group ) ) );
 
+			// Mini-map and large map
+			bool Near( Vector2 one, Vector2 two ) => one.Distance( two ) < 0.01f;
+			Check( "north up on the map", Near( WhiteRPUI.RPMapPanel.ToPanel( new Vector2( 100, 300 ), new Vector2( 100, 100 ), new Vector2( 50, 50 ), 10, 0 ), new Vector2( 50, 30 ) ) );
+			Check( "the map turns with the player", Near( WhiteRPUI.RPMapPanel.ToPanel( new Vector2( 300, 100 ), new Vector2( 100, 100 ), new Vector2( 50, 50 ), 10, -90 ), new Vector2( 50, 30 ) ) );
+			Check( "lost objects cut from the map", RPCityPhoto.Used( [0, 1, 0, 0, 90, 100, 80, 0, 1] ) == (4, 6) && RPCityPhoto.Used( [0, 0, 0] ) == (0, 2) );
+			RPCityMap.ToggleWaypoint( new Vector3( 500, 500, 0 ), 50 );
+			var placed = RPCityMap.Marks.Count() == 1 && RPCityMap.Waypoint.AlwaysVisible;
+			RPCityMap.ToggleWaypoint( new Vector3( 900, 500, 0 ), 50 );
+			placed &= RPCityMap.Waypoint?.Position.x == 900;
+			RPCityMap.ToggleWaypoint( new Vector3( 920, 500, 0 ), 50 );
+			Check( "marker placed, moved and removed", placed && RPCityMap.Waypoint is null );
+			var zoom = WhiteRPUI.RPMiniMap.PlayerZoom;
+			WhiteRPUI.RPMiniMap.PlayerZoom = 100;
+			WhiteRPUI.RPMiniMap.ChangeZoom( -1 );
+			var wider = WhiteRPUI.RPMiniMap.PlayerZoom;
+			WhiteRPUI.RPMiniMap.ChangeZoom( 1 );
+			Check( "zoom of the mini-map", wider < 100 && WhiteRPUI.RPMiniMap.PlayerZoom == 100 );
+			ConsoleSystem.SetValue( "whiterp.minimap_zoom", $"{zoom}" );
+			var size = WhiteRP.Config.BagSize;
+			WhiteRP.Config.PocketSize = 3;
+			Check( "older names of the bag", WhiteRP.GetTool( "bag" ) is { Carried: true } bag && WhiteRP.GetTool( "pocket" ) == bag && WhiteRP.Config.BagSize == 3 );
+			WhiteRP.Config.BagSize = size;
+
 			// Law board
 			var board = RPLawBoard.Create( Vector3.Up * 5000, Rotation.Identity );
 			Check( "law board", board.IsValid() && board.Network.Active && board.GetComponent<ModelRenderer>().Model is { IsError: false } );
@@ -321,24 +344,24 @@ static class RPTests
 			RPShop.RemoveAll( a );
 			foreach ( var pile in scene.GetAll<RPMoneyPile>().ToArray() ) pile.Remove();
 
-			// Pocket
+			// Bag
 			RPItem Make( string command, PlayerData owner ) => RPShop.SpawnEntity( WhiteRP.Entities.Single( x => x.Command == command ), Vector3.Up * 5000, owner );
 			var printer = Make( "printer", a );
-			Check( "a printer does not fit in a pocket", !printer.CanPocket && !Make( "gunlab", a ).CanPocket );
+			Check( "a printer does not fit in the bag", !printer.CanStore && !Make( "gunlab", a ).CanStore );
 			var pills = Make( "drugs", a );
-			RPPocket.Put( b, pills );
-			Check( "item in the pocket", b.RPPocket.Count == 1 && !pills.GameObject.Enabled && pills.OwnerId == b.RPSteamId && RPShop.Items( b ).Contains( pills ) );
-			Check( "weapon in the pocket", RPPocket.Put( b, RPShop.SpawnWeapon( "weapons/usp/usp.prefab", Vector3.Up * 5000 ).GetComponent<BaseCombatWeapon>() ) == "USP" && b.RPPocketItems.Count == 2 );
-			Check( "pocket search", RPPocket.Suspicious( b ).Count() == 2 );
-			Check( "item taken out", RPPocket.TakeOut( b, 0, Vector3.Up * 5100 ) && pills.GameObject.Enabled && pills.WorldPosition.z > 5050 && b.RPPocket.Count == 1 );
-			RPPocket.Put( b, pills );
-			Check( "pocket confiscated", RPPocket.Seize( b ) == 2 && b.RPPocket.Count == 0 && b.RPConfiscated.Count == 1 && pills.Gone );
+			RPBag.Put( b, pills );
+			Check( "item in the bag", b.RPBag.Count == 1 && !pills.GameObject.Enabled && pills.OwnerId == b.RPSteamId && RPShop.Items( b ).Contains( pills ) );
+			Check( "weapon in the bag", RPBag.Put( b, RPShop.SpawnWeapon( "weapons/usp/usp.prefab", Vector3.Up * 5000 ).GetComponent<BaseCombatWeapon>() ) == "USP" && b.RPBagItems.Count == 2 );
+			Check( "bag search", RPBag.Suspicious( b ).Count() == 2 );
+			Check( "item taken out", RPBag.TakeOut( b, 0, Vector3.Up * 5100 ) && pills.GameObject.Enabled && pills.WorldPosition.z > 5050 && b.RPBag.Count == 1 );
+			RPBag.Put( b, pills );
+			Check( "bag confiscated", RPBag.Seize( b ) == 2 && b.RPBag.Count == 0 && b.RPConfiscated.Count == 1 && pills.Gone );
 			b.RPConfiscated.Clear();
 			var melon = RPShop.Spawn<RPFoodItem>( "melon", WhiteRP.Food.First().Model, Vector3.Up * 5000, b );
-			RPPocket.Put( b, melon );
+			RPBag.Put( b, melon );
 			RPShop.RemoveAll( b );
-			RPPocket.Clean( b );
-			Check( "items also removed from the pocket", b.RPPocket.Count == 0 );
+			RPBag.Clean( b );
+			Check( "items also removed from the bag", b.RPBag.Count == 0 );
 
 			// Labs and drugs
 			a.RPMoney = b.RPMoney = 1000;

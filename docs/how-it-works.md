@@ -45,7 +45,7 @@ Values marked `[Sync( SyncFlags.FromHost )]` can only be changed by the host. Se
 | `RPMap.cs`, `RPLawBoard.cs` | Doors made from the scenery, law boards |
 | `RPShop.cs`, `RPItems.cs` | Purchases, and objects placed in the city |
 | `RPLab.cs`, `RPPaper.cs` | Labs and drugs, letters and cheques |
-| `RPPocket.cs`, `RPHits.cs`, `RPAfk.cs` | Pocket, hitman contracts, away mode |
+| `RPBag.cs`, `RPHits.cs`, `RPAfk.cs` | Bag, hitman contracts, away mode |
 | `RPTools.cs`, `RPWork.cs` | Objects held in hand, actions with a progress bar |
 | `RPBuildTools.cs` | Tool gun tools: keypad, door button, fading door |
 | `RPKeypad.cs`, `RPDoorControl.cs`, `RPSecretDoor.cs` | The keypad, the button and the fading door |

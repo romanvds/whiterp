@@ -10,7 +10,7 @@
 //    ProductCost     what it costs the owner     ProductPrice    first price for the others (changed with K)
 //    ProductMaxPrice the highest price (0 = no limit)            ProductTime     seconds to make it
 //    NotForSale      true = not in the shop, only made by a machine or given by a module
-//    NoPocket        true = does not fit in a pocket (printers and labs never do)
+//    NoBag           true = does not fit in the bag (printers and labs never do)
 //    Illegal         true = found and destroyed by a police search
 //    UseText         text shown when looking at the object
 //    OnUse           ( ply, item ) => { } when a player presses E

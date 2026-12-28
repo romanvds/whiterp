@@ -15,6 +15,10 @@
 //    Vaults          round doors that roll aside: Groups open them with E on the Panel, the others need
 //                    the keypad cracker (CrackTime seconds, and the police is warned if Alarm = true)
 //                    Plate = middle of the steel plate that covers the groove once the door is open
+//    MapMin, MapMax  two corners of the area shown on the mini-map and the large map.
+//    MapHeight       the city is photographed from this height: only what is below is shown
+//    MapPicture      a ready-made picture instead, north up, exactly between MapMin and MapMax
+//                    These four are optional: without them, everything is found automatically
 //  Your position in game: type /pos
 //  A map that is not here works too, with its own doors.
 // ============================================================

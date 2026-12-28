@@ -23,6 +23,7 @@ public static class RPCommands
 
 		var parts = line.TrimStart( '/' ).Split( ' ', 2, StringSplitOptions.TrimEntries );
 		var args = parts.Length > 1 ? parts[1] : "";
+		if ( WhiteRP.Same( parts[0], "pocket" ) ) parts[0] = "bag"; // its older name
 		if ( line.StartsWith( "//" ) ) { parts[0] = "ooc"; args = line[2..].Trim(); }
 
 		var command = WhiteRP.Commands.FirstOrDefault( x => WhiteRP.Same( x.Name, parts[0] ) );
@@ -191,9 +192,9 @@ public static class RPCommands
 			else Example( ply, "/labprice 200" );
 		} );
 
-		// Pocket, letters, contracts and away mode
-		Add( "General", "pocket", "", "Put the object you are looking at in your pocket", ( ply, _ ) => RPPocket.Store( ply, RPWorld.LookingAt( WhiteRP.Body( ply ) ) ) );
-		Add( "General", "takeout", "number", "Take an object out of your pocket", ( ply, text ) => RPPocket.TakeOut( ply, TryAmount( text, out var number ) ? (int)Math.Min( number, 1000 ) - 1 : -1 ) );
+		// Bag, letters, contracts and away mode
+		Add( "General", "bag", "", "Put the object you are looking at in your bag", ( ply, _ ) => RPBag.Store( ply, RPWorld.LookingAt( WhiteRP.Body( ply ) ) ) );
+		Add( "General", "takeout", "number", "Take an object out of your bag", ( ply, text ) => RPBag.TakeOut( ply, TryAmount( text, out var number ) ? (int)Math.Min( number, 1000 ) - 1 : -1 ) );
 		foreach ( var (name, signed, help) in new[] { ("write", true, "Write a letter signed with your name"), ("writeanon", false, "Write an anonymous letter") } )
 			Add( "General", name, "text", help, ( ply, text ) =>
 			{

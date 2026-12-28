@@ -25,8 +25,8 @@ public sealed partial class PlayerData
 	[Sync( SyncFlags.FromHost )] public float RPStunTime { get; internal set; }
 	[Sync( SyncFlags.FromHost )] public TimeUntil RPStunLeft { get; internal set; }
 
-	/// <summary>The names of what is in the pocket.</summary>
-	[Sync( SyncFlags.FromHost )] public NetList<string> RPPocket { get; set; } = new();
+	/// <summary>The names of what is in the bag.</summary>
+	[Sync( SyncFlags.FromHost )] public NetList<string> RPBag { get; set; } = new();
 	[Sync( SyncFlags.FromHost )] public bool RPAfk { get; internal set; }
 	/// <summary>The effect of a drug, then the tiredness.</summary>
 	[Sync( SyncFlags.FromHost )] public float RPDrugTime { get; internal set; }
@@ -67,7 +67,7 @@ public sealed partial class PlayerData
 	/// <summary>The confiscated weapons: the prefab and the bullets left in the magazine.</summary>
 	internal readonly List<(string Prefab, int Clip)> RPConfiscated = new();
 	internal Vector3? RPReturnTo;
-	internal readonly List<global::RPPocket.Entry> RPPocketItems = new();
+	internal readonly List<global::RPBag.Entry> RPBagItems = new();
 	/// <summary>Money held for a cheque or a contract: still theirs as long as nobody received it.</summary>
 	internal long RPHeld;
 	internal float RPDrugGuard;

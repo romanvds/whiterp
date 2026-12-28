@@ -22,7 +22,8 @@ partial class Feed : PanelComponent
 
 		// notices are rarer than kills, so they go on top and push the feed down while they're up
 		var notices = Notices.Height;
-		var top = notices > 0 ? Hud.Margin + notices + NoticesGap * Hud.Scale : Hud.Margin;
+		var start = WhiteRPUI.RPMiniMap.Room > 0 ? (WhiteRPUI.RPMiniMap.Room + 12) * Panel.ScaleToScreen : Hud.Margin;
+		var top = notices > 0 ? start + notices + NoticesGap * Hud.Scale : start;
 
 		Panel.Style.Top = Length.Pixels( top * Panel.ScaleFromScreen );
 		Panel.Style.Right = Hud.MarginLength;

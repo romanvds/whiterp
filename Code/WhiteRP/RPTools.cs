@@ -25,6 +25,8 @@ public class RPTool : RPDefinition
 	public bool Swing { get; set; }
 	/// <summary>true = the hand goes forward and turns, like a key in a lock. Right click: the other way.</summary>
 	public bool Turn { get; set; }
+	/// <summary>true = carried by its handle, like a bag. In the model, the handle is at 0 0 0, along the left-right axis, and the rest hangs below.</summary>
+	public bool Carried { get; set; }
 	/// <summary>How far it reaches, in units.</summary>
 	public float Range { get; set; } = 110;
 	/// <summary>Seconds between two uses.</summary>
@@ -191,7 +193,7 @@ public sealed class RPToolWeapon : MeleeWeapon
 	{
 		base.OnUpdate();
 		ShowModel();
-		if ( !Application.IsDedicatedServer ) { TurnKey(); ReachBody(); }
+		if ( !Application.IsDedicatedServer ) { TurnKey(); ReachBody(); HangBody(); }
 	}
 
 	/// <summary>The small gesture of objects without a swing: the hand goes forward then back. With Turn, it goes further and turns at the end.</summary>
@@ -227,10 +229,50 @@ public sealed class RPToolWeapon : MeleeWeapon
 	{
 		get
 		{
-			var rest = new Vector3( 1, 1, 3.5f );
+			var rest = Definition?.Carried == true ? CarriedPlace : new Vector3( 1, 1, 3.5f );
 			if ( !Gesture( out var reach, out _ ) ) return rest;
 			return rest + (Definition.Turn ? new Vector3( 9, 2.5f, 1.2f ) : new Vector3( 5, 0, 0.6f )) * reach;
 		}
+	}
+
+	// ------------------------------------------------------------------ Carried by the handle
+
+	/// <summary>Where the hand is on the screen, and how much the wrist turns, thumb inwards: around the forearm, then with the whole arm.</summary>
+	static readonly Vector3 CarriedPlace = new( 7, -1, 6.8f );
+	const float CarriedTurn = 60, CarriedLift = 35;
+
+	/// <summary>The hand turns to hold a handle, the object hangs straight below.</summary>
+	protected override void PlaceViewModel( CameraComponent camera, in CameraView view )
+	{
+		base.PlaceViewModel( camera, view );
+		if ( Definition is not { Carried: true } tool || !_handModel.IsValid() || ViewModel?.GetComponentInChildren<ViewModel>( true ) is not { } arms ) return;
+		var hand = _handModel.Parent;
+		var elbow = hand.Parent?.Parent;
+		if ( !elbow.IsValid() ) return;
+		var turn = Rotation.FromAxis( view.Rotation.Forward, -CarriedLift ) * Rotation.FromAxis( (hand.WorldPosition - elbow.WorldPosition).Normal, -CarriedTurn );
+		var fist = hand.WorldTransform.PointToWorld( Palm.Position );
+		arms.WorldPosition = fist + turn * (arms.WorldPosition - fist);
+		arms.WorldRotation = turn * arms.WorldRotation;
+		Hang( _handModel, hand.WorldTransform.PointToWorld( Palm.Position ), hand.WorldRotation * Palm.Rotation, tool.HandPosition, tool.HandAngles );
+	}
+
+	/// <summary>The handle stays in the fist, the weight stays below it.</summary>
+	static void Hang( GameObject model, Vector3 fist, Rotation grip, Vector3 offset, Angles angles )
+	{
+		var along = grip.Up;
+		var front = along.Cross( Vector3.Up );
+		if ( front.Length < 0.1f ) return;
+		var rotation = Rotation.LookAt( front.Normal, front.Normal.Cross( along ) );
+		model.WorldRotation = rotation * angles.ToRotation();
+		model.WorldPosition = fist + rotation * offset;
+	}
+
+	/// <summary>The same thing in the hand of the character.</summary>
+	void HangBody()
+	{
+		if ( Definition is not { Carried: true } tool || !WorldModel.IsValid() || WorldModel.GetComponentInChildren<SkinnedModelRenderer>( true ) is not { } body ) return;
+		var hand = body.GameObject.Parent;
+		Hang( body.GameObject, hand.WorldPosition, hand.WorldRotation, tool.BodyPosition, tool.BodyAngles );
 	}
 
 	SkinnedModelRenderer _reaching;
@@ -274,7 +316,7 @@ public sealed class RPToolWeapon : MeleeWeapon
 		var state = $"{tool.Model} {tool.Hold} {tool.Scale} {tool.HandPosition} {tool.HandAngles} {tool.BodyPosition} {tool.BodyAngles} {ViewModel.IsValid()} {WorldModel.IsValid()}";
 		if ( state == _shownModel ) return;
 		_shownModel = state;
-		HoldType = string.IsNullOrEmpty( tool.Hold ) ? (tool.Swing ? WeaponHolds.Melee : WeaponHolds.Item) : tool.Hold;
+		HoldType = !string.IsNullOrEmpty( tool.Hold ) ? tool.Hold : tool.Swing ? WeaponHolds.Melee : tool.Carried ? WeaponHolds.None : WeaponHolds.Item;
 		var model = Model.Load( tool.Model ?? "models/dev/box.vmdl" );
 
 		if ( WorldModel.IsValid() && WorldModel.GetComponentInChildren<SkinnedModelRenderer>( true ) is { } body )

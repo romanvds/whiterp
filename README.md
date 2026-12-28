@@ -12,7 +12,7 @@ WhiteRP is built on the Sandbox gamemode by Facepunch and is released under the 
 - Police: wanted notices, warrants, searches, arrests and jail
 - A mayor with laws, law boards, lockdowns and lotteries
 - Money printers, weapon crates, gun lab, drug lab, food and hunger
-- Pocket, hitman contracts, letters, cheques, away mode
+- Bag, hitman contracts, letters, cheques, away mode
 - Keypads, door buttons and fading doors in the tool gun
 - Ranks, admin commands, votes, agendas and group chats
 - 11 languages: English, French, Spanish, Portuguese, German, Italian, Polish, Turkish, Russian, Arabic, Chinese
@@ -53,6 +53,7 @@ To test with two players alone: press Play, press F8 to free the mouse, click th
 | K | Actions on the door or player you look at, otherwise on yourself |
 | L | Lock or unlock a door |
 | H | Help and list of commands |
+| M | Large map: wheel to zoom, drag to move, right click for your marker |
 | O / P | Vote yes / no |
 | Q | Building menu |
 | Tab | Players and admin actions |

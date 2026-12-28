@@ -76,7 +76,8 @@ public partial class Notices : PanelComponent
 		var visible = Hud.IsVisible( HudElement.Notices );
 
 		Panel.Style.Display = visible ? DisplayMode.Flex : DisplayMode.None;
-		Panel.Style.Top = Hud.MarginLength;
+		// Below the mini-map when there is one
+		Panel.Style.Top = WhiteRPUI.RPMiniMap.Room > 0 ? Length.Pixels( WhiteRPUI.RPMiniMap.Room + 12 ) : Hud.MarginLength;
 		Panel.Style.Right = Hud.MarginLength;
 
 		Height = visible && Panel.HasChildren ? Panel.Box.Rect.Height : 0;

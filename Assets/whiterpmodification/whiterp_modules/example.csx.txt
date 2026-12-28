@@ -17,7 +17,7 @@ WhiteRP.AddChatCommand( "dice", "Roll a die", ( ply, args ) =>
 //   PlayerSalary, PlayerCanChangeJob, PlayerChangedJob, PlayerCanBuy, PlayerBought,
 //   PlayerArrested, PlayerUnArrested, PlayerWanted, PlayerUnWanted,
 //   KeypadOpened, KeypadRefused, KeypadCrack, SecretDoorOpened, VaultCrack, VaultOpened,
-//   PlayerCanPocket, LabUsed, DrugTaken, LetterWritten, ChequeWritten, PlayerAfk, PlayerBack,
+//   PlayerCanStore, LabUsed, DrugTaken, LetterWritten, ChequeWritten, PlayerAfk, PlayerBack,
 //   HitRequested, HitAccepted, HitCompleted, HitFailed,
 //   DoorBought, DoorSold, MoneyDropped, PrinterPrinted, LockdownStarted, LockdownEnded
 //

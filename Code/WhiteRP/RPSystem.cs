@@ -110,7 +110,7 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 
 		RPAfk.Tick( ply );
 		RPDrugs.Tick( ply );
-		RPPocket.Clean( ply );
+		RPBag.Clean( ply );
 
 		if ( ply.RPArrested && ply.RPJailLeft <= 0 ) RPActions.Release( ply );
 		if ( ply.RPWanted && ply.RPWantedEnd <= 0 ) RPActions.Unwant( ply );
@@ -134,6 +134,7 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 			var screen = new GameObject( true, "WhiteRP - Interface" ) { NetworkMode = NetworkMode.Never };
 			screen.AddComponent<ScreenPanel>().ZIndex = 110;
 			screen.AddComponent<WhiteRPUI.RPScreen>();
+			screen.AddComponent<RPCityPhoto>();
 		}
 
 		// Speed is simulated by the player's own client
@@ -216,9 +217,9 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 		Save( ply );
 		WhiteRP.HookRun( new RPEvent { Name = "PlayerDisconnected", Player = ply } );
 		RPWorld.Current?.FreeAll( ply.RPSteamId );
-		// Contracts cancelled, cheques refunded and pocket emptied before removing their objects
+		// Contracts cancelled, cheques refunded and bag emptied before removing their objects
 		RPHits.Forget( ply );
-		if ( WhiteRP.Body( ply ) is { } body ) RPPocket.Empty( ply, body.WorldPosition );
+		if ( WhiteRP.Body( ply ) is { } body ) RPBag.Empty( ply, body.WorldPosition );
 		foreach ( var cheque in RPShop.Items( ply ).OfType<RPCheque>().ToArray() ) cheque.Remove();
 		if ( WhiteRP.Config.RemoveOnDisconnect )
 		{
@@ -275,7 +276,7 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 		var killer = args.Instigator.IsValid() ? args.Instigator.Root.GetComponent<Player>()?.PlayerData : null;
 		WhiteRP.HookRun( new RPEvent { Name = "PlayerDeath", Player = ply, Target = killer } );
 		RPHits.OnDeath( ply, killer );
-		if ( WhiteRP.Config.DropPocketOnDeath ) RPPocket.Empty( ply, body.WorldPosition );
+		if ( WhiteRP.Config.DropBagOnDeath ) RPBag.Empty( ply, body.WorldPosition );
 
 		var lost = Math.Min( WhiteRP.Config.DeathFee, ply.RPMoney );
 		if ( !WhiteRP.Config.DropMoneyOnDeath || lost <= 0 || !RPActions.Take( ply, lost ) ) return;
@@ -292,7 +293,7 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 	void Global.IPlayerEvents.OnPlayerPickup( PlayerPickupEvent e )
 	{
 		if ( !Networking.IsHost || !e.Player.IsValid() ) return;
-		// A dead player would pick up what falls from their pocket, and everything would disappear with the body
+		// A dead player would pick up what falls from their bag, and everything would disappear with the body
 		if ( e.Player.Health < 1 || e.Player.PlayerData is { RPArrested: true } ) e.Cancelled = true;
 	}
 

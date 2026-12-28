@@ -36,7 +36,7 @@ public class RPSettings
 	public bool AllowRPNames { get; set; } = true;
 	public bool AllowCustomJobs { get; set; } = true;
 	public bool AdminBypassJobs { get; set; }
-	public List<string> DefaultWeapons { get; set; } = new() { "weapons/fists/fists.prefab", "weapons/physgun/physgun.prefab", "weapons/toolgun/toolgun.prefab", "keys", "pocket" };
+	public List<string> DefaultWeapons { get; set; } = new() { "weapons/fists/fists.prefab", "weapons/physgun/physgun.prefab", "weapons/toolgun/toolgun.prefab", "keys", "bag" };
 
 	// Votes
 	public float VoteTime { get; set; } = 20;
@@ -121,12 +121,16 @@ public class RPSettings
 	public bool ShowJob { get; set; } = true;
 	public bool ShowHealth { get; set; } = true;
 
-	// Pocket
-	/// <summary>Number of objects in the pocket. 0 = no pocket.</summary>
-	public int PocketSize { get; set; } = 10;
-	/// <summary>The objects of others can be pocketed: it is a theft.</summary>
-	public bool PocketSteal { get; set; } = true;
-	public bool DropPocketOnDeath { get; set; } = true;
+	// Bag
+	/// <summary>Number of objects in the bag. 0 = no bag.</summary>
+	public int BagSize { get; set; } = 10;
+	/// <summary>The objects of others can be put in the bag: it is a theft.</summary>
+	public bool BagSteal { get; set; } = true;
+	public bool DropBagOnDeath { get; set; } = true;
+	// The older names, for the servers made before 0.9.0
+	public int PocketSize { get => BagSize; set => BagSize = value; }
+	public bool PocketSteal { get => BagSteal; set => BagSteal = value; }
+	public bool DropPocketOnDeath { get => DropBagOnDeath; set => DropBagOnDeath = value; }
 
 	// Contracts
 	public int HitPrice { get; set; } = 500;
@@ -183,6 +187,14 @@ public class RPSettings
 	public string HealthColor { get; set; } = "#c8463c";
 	public string ArmorColor { get; set; } = "#4b83c4";
 	public string HungerColor { get; set; } = "#d58a35";
+	/// <summary>The round map at the top right, and the large one.</summary>
+	public bool MiniMap { get; set; } = true;
+	public bool BigMap { get; set; } = true;
+	public float MiniMapSize { get; set; } = 220;
+	/// <summary>Distance shown from the player to the edge, in units. Each player can then zoom in or out in the menu.</summary>
+	public float MiniMapZoom { get; set; } = 3000;
+	/// <summary>The map turns with the player. False = the north stays up.</summary>
+	public bool MiniMapRotate { get; set; } = true;
 	/// <summary>Text shown at the top of the help.</summary>
 	public string HelpText { get; set; } = "Welcome! Pick a job, earn money and follow the laws of the city.";
 }

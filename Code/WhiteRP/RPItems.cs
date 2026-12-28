@@ -23,8 +23,8 @@ public class RPItem : Component, Component.IPressable, Component.IDamageable
 	/// <summary>Already removed, but still there until the end of the frame.</summary>
 	internal bool Gone { get; private set; }
 
-	/// <summary>Can go in a pocket.</summary>
-	internal virtual bool CanPocket => Definition?.NoPocket != true;
+	/// <summary>Can go in the bag.</summary>
+	internal virtual bool CanStore => Definition?.NoBag != true;
 	/// <summary>Whoever picks it up becomes the owner.</summary>
 	internal virtual bool CanChangeOwner => true;
 
@@ -128,7 +128,7 @@ public sealed class RPMoneyPile : RPItem
 	[Sync( SyncFlags.FromHost )] public long Amount { get; set; }
 	internal RealTimeUntil Expires;
 
-	internal override bool CanPocket => false;
+	internal override bool CanStore => false;
 	protected override string Icon => "payments";
 	protected override string Describe() => WhiteRP.FormatMoney( Amount );
 
@@ -171,7 +171,7 @@ public sealed class RPPrinter : RPItem
 	RealTimeUntil _nextPrint = 60;
 	RealTimeUntil _explode;
 
-	internal override bool CanPocket => false;
+	internal override bool CanStore => false;
 	protected override string Icon => Overheating ? "local_fire_department" : "print";
 	protected override string Describe() => Overheating ? RPLanguage.Get( "printer_hot" ) : base.Describe();
 

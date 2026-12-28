@@ -14,16 +14,8 @@
 						remaps = 
 						[
 							{
-								from = "gold.vmat"
-								to = "models/whiterp/gold.vmat"
-							},
-							{
-								from = "leather.vmat"
-								to = "models/whiterp/leather.vmat"
-							},
-							{
-								from = "leather_dark.vmat"
-								to = "models/whiterp/leather_dark.vmat"
+								from = "tool_bag.vmat"
+								to = "models/whiterp/tool_bag.vmat"
 							},
 						]
 						use_global_default = false
@@ -38,7 +30,7 @@
 					{
 						_class = "RenderMeshFile"
 						name = "mesh"
-						filename = "models/whiterp/pocket.obj"
+						filename = "models/whiterp/bag.obj"
 						import_translation = [ 0.0, 0.0, 0.0 ]
 						import_rotation = [ 0.0, 0.0, 0.0 ]
 						import_scale = 1.0
@@ -63,9 +55,9 @@
 						parent_bone = ""
 						surface_prop = "cloth"
 						collision_tags = "solid"
-						origin = [ 0.000, 0.000, 2.700 ]
+						origin = [ 0.000, 0.000, -6.400 ]
 						angles = [ 0.0, 0.0, 0.0 ]
-						dimensions = [ 2.400, 5.400, 6.400 ]
+						dimensions = [ 6.200, 14.000, 7.200 ]
 					},
 				]
 			},
@@ -76,7 +68,7 @@
 					{
 						_class = "PhysicsBodyMarkup"
 						target_body = ""
-						mass_override = 0.4
+						mass_override = 1.2
 					},
 				]
 			},

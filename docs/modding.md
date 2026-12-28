@@ -25,7 +25,7 @@ The original files are in `Assets/whiterpmodification`.
 | `whiterp_customthings` | `jobs.csx` | Jobs |
 | | `entities.csx` | Printers, labs, tip jar, first aid kit |
 | | `shipments.csx`, `ammo.csx`, `food.csx` | Things for sale |
-| | `tools.csx` | Objects held in hand: keys, lockpick, batons, pocket... |
+| | `tools.csx` | Objects held in hand: keys, lockpick, batons, bag... |
 | | `categories.csx`, `agendas.csx`, `groups.csx` | Menu sections, shared agendas, groups of jobs |
 | `whiterp_language` | `en.csx`, `fr.csx`... | Every text, one file for each language |
 | `whiterp_modules` | your files | Your own scripts |
@@ -107,7 +107,7 @@ The second text is a name of your choice, used by `WhiteRP.HookRemove`. `e.Cance
 | Jobs and money | `PlayerSalary` `PlayerCanChangeJob` `PlayerChangedJob` `PlayerCanBuy` `PlayerBought` `MoneyDropped` `PrinterPrinted` `ChequeWritten` |
 | Police and mayor | `PlayerArrested` `PlayerUnArrested` `PlayerWanted` `PlayerUnWanted` `LockdownStarted` `LockdownEnded` |
 | Doors | `DoorBought` `DoorSold` `KeypadOpened` `KeypadRefused` `KeypadCrack` `ButtonPressed` `SecretDoorOpened` `VaultCrack` `VaultOpened` |
-| Objects | `PlayerCanPocket` `LabUsed` `DrugTaken` `LetterWritten` `ToolUsed` |
+| Objects | `PlayerCanStore` `LabUsed` `DrugTaken` `LetterWritten` `ToolUsed` |
 | Hitman | `HitRequested` `HitAccepted` `HitCompleted` `HitFailed` |
 
 ### Add a tab to the menu
@@ -152,6 +152,13 @@ On some maps doors are only scenery: list their models in `maps.csx` and WhiteRP
 | `DoorAreas` | A box: every door inside belongs to a group, such as Police |
 | `Elevators` | Lifts of the scenery that really work: doors, buttons and floors |
 | `Vaults` | Round vault doors. `Groups` open them with E, the others need the keypad cracker (`CrackTime` seconds) and the police hears about it (`Alarm`) |
+| `MapMin`, `MapMax` | Two corners of the area shown on the mini-map and the large map |
+| `MapHeight` | The city is photographed from this height: only what is below is shown |
+| `MapPicture` | A ready-made picture instead of the photo, north up, exactly between `MapMin` and `MapMax` |
+
+The four `Map` lines are optional: each computer takes a photo of the city by itself when the map is loaded.
+The `MiniMap` and `BigMap` settings of `settings.csx` turn the maps on or off.
+`MiniMapZoom` is the distance shown around the player; each player can then change the zoom in the help tab of the menu or below the large map.
 
 `/pos` shows your position. In game, `/jailpos`, `/setspawn` and `/doorgroup` take priority over this file.
 

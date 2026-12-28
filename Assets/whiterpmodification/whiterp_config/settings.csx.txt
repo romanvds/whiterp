@@ -47,7 +47,7 @@ c.DefaultWeapons = new List<string>  // given to everybody: weapons, and tools f
     "weapons/physgun/physgun.prefab",
     "weapons/toolgun/toolgun.prefab",
     "keys",                      // from tools.csx
-    "pocket"
+    "bag"
 };
 
 // --- Votes
@@ -129,10 +129,10 @@ c.ShowName = true;               // above the heads
 c.ShowJob = true;
 c.ShowHealth = true;
 
-// --- Pocket
-c.PocketSize = 10;               // objects in a pocket. 0 = no pocket
-c.PocketSteal = true;            // true = players can pocket the objects of the others
-c.DropPocketOnDeath = true;
+// --- Bag
+c.BagSize = 10;                  // objects in the bag. 0 = no bag
+c.BagSteal = true;               // true = players can put the objects of the others in their bag
+c.DropBagOnDeath = true;
 
 // --- Hitman
 c.HitPrice = 500;                // price of a hitman who did not choose one
@@ -171,4 +171,9 @@ c.MoneyColor = "#8fc46a";
 c.HealthColor = "#c8463c";
 c.ArmorColor = "#4b83c4";
 c.HungerColor = "#d58a35";
+c.MiniMap = true;                // the round map at the top right
+c.BigMap = true;                 // the large map (key M)
+c.MiniMapSize = 220;
+c.MiniMapZoom = 3000;            // distance shown around the player, in units (each player can change the zoom in the menu)
+c.MiniMapRotate = true;          // false = the north stays up
 c.HelpText = "Welcome! Pick a job, earn money and follow the laws of the city.";

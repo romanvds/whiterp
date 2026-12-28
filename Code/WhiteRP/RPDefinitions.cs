@@ -124,8 +124,10 @@ public class RPEntity : RPBuyable
 	public float ProductTime { get; set; } = 5;
 	/// <summary>Not in the shop: made by a machine or given by a module.</summary>
 	public bool NotForSale { get; set; }
-	/// <summary>Does not fit in a pocket.</summary>
-	public bool NoPocket { get; set; }
+	/// <summary>Does not fit in the bag.</summary>
+	public bool NoBag { get; set; }
+	/// <summary>The older name of NoBag.</summary>
+	public bool NoPocket { get => NoBag; set => NoBag = value; }
 	/// <summary>Found and destroyed by a police search.</summary>
 	public bool Illegal { get; set; }
 	/// <summary>Text shown when looking at the object.</summary>

@@ -1,0 +1,33 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+<root class="shade">
+	<div class="window citymap" style="background-color: @C.PanelColor">
+		<div class="topbar">
+			<label class="heading">@RPInterface.L( "Map" )</label>
+			<i class="close" onclick=@( () => RPInterface.CloseAll() )>close</i>
+		</div>
+		<div class="picture" style="background-color: @C.PanelLightColor">
+			<RPMapCanvas @ref="Canvas" />
+			<label class="north">N</label>
+		</div>
+		<div class="bottom">
+			<label class="soft">@RPInterface.L( "Wheel: zoom. Drag: move. Right click: your marker." )</label>
+			@if ( C.MiniMap )
+			{
+				<RPMiniMapZoom />
+			}
+			<div class="button" onclick=@( () => Canvas?.BackToMe() )><i>my_location</i><label>@RPInterface.L( "Back to me" )</label></div>
+		</div>
+	</div>
+</root>
+
+@code
+{
+	static RPSettings C => RPInterface.Config;
+	RPMapCanvas Canvas { get; set; }
+
+	protected override int BuildHash() => HashCode.Combine( WhiteRP.Revision );
+}

@@ -25,6 +25,13 @@ public class RPMap : RPDefinition
 	public List<RPElevator> Elevators { get; set; } = new();
 	/// <summary>The vault doors.</summary>
 	public List<RPVault> Vaults { get; set; } = new();
+	/// <summary>Mini-map and large map: two corners of the area to show. The same corner twice = found automatically.</summary>
+	public Vector3 MapMin { get; set; }
+	public Vector3 MapMax { get; set; }
+	/// <summary>Height the photo is taken from: only what is below is shown. 0 = automatic.</summary>
+	public float MapHeight { get; set; }
+	/// <summary>A ready-made picture instead of the photo, north up, exactly between MapMin and MapMax.</summary>
+	public string MapPicture { get; set; }
 
 	internal string Signature => $"{Name}|{string.Join( ",", RotatingDoors )}|{string.Join( ",", SlidingDoors )}|{GarageWidth}|{string.Join( ",", Hide )}|{string.Join( ",", DoorAreas.Where( x => x.Locked ).Select( x => $"{x.From} {x.To}" ) )}|{Json.Serialize( Elevators )}|{Json.Serialize( Vaults )}";
 }

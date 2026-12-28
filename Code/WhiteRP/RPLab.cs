@@ -10,7 +10,7 @@ public sealed class RPLab : RPItem
 	RealTimeUntil _ready;
 	PlayerData _customer;
 
-	internal override bool CanPocket => false;
+	internal override bool CanStore => false;
 	protected override string Icon => Working ? "hourglass_top" : "precision_manufacturing";
 
 	protected override string Describe()

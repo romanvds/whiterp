@@ -83,8 +83,8 @@ public static class RPShop
 		return true;
 	}
 
-	/// <summary>What is placed in the city, and what is in pockets.</summary>
-	static IEnumerable<RPItem> AllItems => Game.ActiveScene.GetAll<RPItem>().Concat( PlayerData.All.SelectMany( x => x.RPPocketItems ).Select( x => x.Item ).Where( x => x.IsValid() ) ).Where( x => !x.Gone ).Distinct();
+	/// <summary>What is placed in the city, and what is in bags.</summary>
+	static IEnumerable<RPItem> AllItems => Game.ActiveScene.GetAll<RPItem>().Concat( PlayerData.All.SelectMany( x => x.RPBagItems ).Select( x => x.Item ).Where( x => x.IsValid() ) ).Where( x => !x.Gone ).Distinct();
 	internal static IEnumerable<RPItem> Items( PlayerData ply ) => AllItems.Where( x => x.OwnerId == ply.RPSteamId );
 
 	/// <summary>In front of the player's eyes, without going through a wall.</summary>

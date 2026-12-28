@@ -1,0 +1,17 @@
+@using Sandbox;
+@using Sandbox.UI;
+@namespace WhiteRPUI
+@inherits Panel
+
+@* The choice of each player: how much of the city the mini-map shows *@
+<root>
+	<label class="text">@RPInterface.L( "Mini-map zoom" )</label>
+	<div class="button" onclick=@( () => RPMiniMap.ChangeZoom( -1 ) )><i>remove</i></div>
+	<label class="value">@($"{RPMiniMap.PlayerZoom} %")</label>
+	<div class="button" onclick=@( () => RPMiniMap.ChangeZoom( 1 ) )><i>add</i></div>
+</root>
+
+@code
+{
+	protected override int BuildHash() => HashCode.Combine( WhiteRP.Revision, RPMiniMap.PlayerZoom );
+}

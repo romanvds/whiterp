@@ -25,7 +25,7 @@
 //
 //  Weapons: weapons/<name>/<name>.prefab with fists, crowbar, usp, colt1911,
 //           revolver, mp5, m4a1, shotgun, sniper, grenade, rpg, physgun, toolgun, camera
-//  Tools:   keys, lockpick, cracker, ram, arrest, release, stun, detector, medical, pocket (tools.csx)
+//  Tools:   keys, lockpick, cracker, ram, arrest, release, stun, detector, medical, bag (tools.csx)
 // ============================================================
 
 WhiteRP.CreateJob( "Citizen", new RPJob

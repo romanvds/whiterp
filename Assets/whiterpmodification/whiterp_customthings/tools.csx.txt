@@ -6,6 +6,7 @@
 //    Command         short and unique name
 //    Help            shown at the bottom of the screen when the tool is taken out
 //    Model, Scale    the object in the hand
+//    Carried         true = carried by its handle, like a bag: the handle is at 0 0 0 in the model, along the left-right axis
 //    HandPosition, HandAngles    its place in your own hand (forward, left, up). 0 = the middle of the fist
 //    BodyPosition, BodyAngles    its place in the hand of the others. Save to see the change at once
 //    Hold            pose of the body: melee, melee_two_handed, item, pistol, shotgun, rifle, shoulder
@@ -25,7 +26,7 @@
 //    WhiteRP.Stun( use.Target, 5 )          WhiteRP.Damage( use.Target, 10, ply )
 //    WhiteRP.Heal( ply, use.Target )        WhiteRP.SearchPlayer( ply, use.Target )
 //    WhiteRP.TakeWeapons( ply, use.Target ) WhiteRP.GiveWeaponsBack( ply, use.Target )
-//    WhiteRP.StoreInPocket( ply, use )      WhiteRP.TakeFromPocket( ply )           WhiteRP.OpenPocket( ply )
+//    WhiteRP.StoreInBag( ply, use )         WhiteRP.TakeFromBag( ply )              WhiteRP.OpenBag( ply )
 //    WhiteRP.SwitchTool( ply, "keys" )      WhiteRP.PlaySound( "sounds/whiterp/zap.vsnd", use.Position )
 //    WhiteRP.StartWork( ply, "Digging", 5, () => WhiteRP.AddMoney( ply, 50 ) )   a bar on the screen, moving cancels it
 // ============================================================
@@ -39,14 +40,14 @@ WhiteRP.CreateTool( "Keys", new RPTool
     OnSecondary = ( ply, use ) => WhiteRP.LockDoor( ply, use, false )
 } );
 
-WhiteRP.CreateTool( "Pocket", new RPTool
+WhiteRP.CreateTool( "Bag", new RPTool
 {
-    Command = "pocket", SortOrder = 10, Help = "Left click: put away. Right click: take out the last one. R: open the pocket.",
-    Model = "models/whiterp/pocket.vmdl", Icon = "ui/weapons/whiterp/pocket.png",
-    HandAngles = new( 0, 180, 0 ), Range = 130, Delay = 0.4f,
-    OnPrimary = ( ply, use ) => WhiteRP.StoreInPocket( ply, use ),
-    OnSecondary = ( ply, use ) => WhiteRP.TakeFromPocket( ply ),
-    OnReload = ( ply, use ) => WhiteRP.OpenPocket( ply )
+    Command = "bag", SortOrder = 10, Help = "Left click: put away. Right click: take out the last one. R: open the bag.",
+    Model = "models/whiterp/bag.vmdl", Icon = "ui/weapons/whiterp/bag.png",
+    Carried = true, Range = 130, Delay = 0.4f,
+    OnPrimary = ( ply, use ) => WhiteRP.StoreInBag( ply, use ),
+    OnSecondary = ( ply, use ) => WhiteRP.TakeFromBag( ply ),
+    OnReload = ( ply, use ) => WhiteRP.OpenBag( ply )
 } );
 
 WhiteRP.CreateTool( "Lockpick", new RPTool

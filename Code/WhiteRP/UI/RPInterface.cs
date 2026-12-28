@@ -23,6 +23,7 @@ public static class RPInterface
 	public static string Tab { get; set; } = "jobs";
 	public static bool ScoreboardOpen { get; internal set; }
 	public static bool ActionsOpen { get; private set; }
+	public static bool MapOpen { get; private set; }
 	public static Prompt Question { get; private set; }
 	/// <summary>The player or the door aimed at when the action menu was opened.</summary>
 	public static GameObject ActionTarget { get; private set; }
@@ -34,7 +35,9 @@ public static class RPInterface
 	public static PlayerData Me => PlayerData.For( Connection.Local );
 	public static string L( string key, params object[] args ) => RPLanguage.Get( key, args );
 	/// <summary>s&amp;box keeps F1 to F12 for itself: the keys are in ProjectSettings/Input.config</summary>
-	public static string Key( string action ) => Input.GetButtonOrigin( action )?.ToUpperInvariant() ?? "?";
+	public static string Key( string action ) => Input.GetButtonOrigin( action == "RpMap" ? MapAction : action )?.ToUpperInvariant() ?? "?";
+	/// <summary>s&amp;box counts the place of a key, not its letter. On an AZERTY keyboard, the key marked M is elsewhere.</summary>
+	public static string MapAction => Input.GetButtonOrigin( "RpMap" ) == "," && string.Equals( Input.GetButtonOrigin( "RpMapAzerty" ), "M", StringComparison.OrdinalIgnoreCase ) ? "RpMapAzerty" : "RpMap";
 
 	public static void OpenMenu( string tab = null )
 	{
@@ -50,9 +53,16 @@ public static class RPInterface
 		ActionsOpen = true;
 	}
 
+	public static void ToggleMap()
+	{
+		var open = !MapOpen && Config.BigMap;
+		CloseAll();
+		MapOpen = open;
+	}
+
 	public static void CloseAll()
 	{
-		MenuOpen = ActionsOpen = ScoreboardOpen = false;
+		MenuOpen = ActionsOpen = ScoreboardOpen = MapOpen = false;
 		ActionTarget = null;
 		Question = null;
 		Letter = null;
@@ -64,13 +74,13 @@ public static class RPInterface
 		Letter = letter;
 	}
 
-	/// <summary>The list of the pocket: a click takes the object out.</summary>
-	public static void OpenPocket()
+	/// <summary>The list of the bag: a click takes the object out.</summary>
+	public static void OpenBag()
 	{
 		if ( Me is not { } me ) return;
-		if ( me.RPPocket.Count == 0 ) { Run( "/takeout" ); return; } // the host answers that it is empty
+		if ( me.RPBag.Count == 0 ) { Run( "/takeout" ); return; } // the host answers that it is empty
 		CloseAll();
-		Choose( L( "My pocket ({0}/{1})", me.RPPocket.Count, Config.PocketSize ), me.RPPocket.Select( ( x, i ) => (x, $"{i + 1}") ), x => Run( $"/takeout {x}" ) );
+		Choose( L( "My bag ({0}/{1})", me.RPBag.Count, Config.BagSize ), me.RPBag.Select( ( x, i ) => (x, $"{i + 1}") ), x => Run( $"/takeout {x}" ) );
 	}
 
 	public static void Run( string command ) => RPCommands.Request( command );

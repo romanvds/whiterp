@@ -364,7 +364,7 @@ public static class RPActions
 	/// <summary>Tells the officer what someone carries, and whether they have the licence.</summary>
 	public static void Search( PlayerData cop, PlayerData target )
 	{
-		var names = OwnWeapons( target ).Select( NameOf ).Concat( RPPocket.Suspicious( target ) ).ToList();
+		var names = OwnWeapons( target ).Select( NameOf ).Concat( RPBag.Suspicious( target ) ).ToList();
 		Notify( cop, names.Count == 0 ? L( "{0} carries no weapon.", target.RPName ) : L( "{0} carries: {1}", target.RPName, string.Join( ", ", names ) ), "search" );
 		Notify( cop, L( target.RPLicense ? "{0} has a gun licence." : "{0} has no gun licence.", target.RPName ), "badge" );
 	}
@@ -373,7 +373,7 @@ public static class RPActions
 	public static int Confiscate( PlayerData cop, PlayerData target )
 	{
 		var weapons = OwnWeapons( target ).Where( x => !string.IsNullOrEmpty( x.GameObject.PrefabInstanceSource ) ).ToList();
-		var hidden = RPPocket.Seize( target );
+		var hidden = RPBag.Seize( target );
 		if ( weapons.Count + hidden == 0 ) { Notify( cop, L( "{0} carries no weapon.", target.RPName ), "search" ); return 0; }
 		var inventory = WhiteRP.Body( target ).GetComponent<PlayerInventory>();
 		if ( weapons.Contains( inventory.ActiveWeapon ) ) inventory.ForceHolster();

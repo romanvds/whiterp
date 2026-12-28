@@ -3,7 +3,7 @@
 /// </summary>
 public static class WhiteRP
 {
-	public const string Version = "0.8.0";
+	public const string Version = "0.9.0";
 
 	/// <summary>The settings of the server.</summary>
 	public static RPSettings Config { get; private set; } = new();
@@ -51,7 +51,12 @@ public static class WhiteRP
 		: _all.OfType<RPJob>().FirstOrDefault( x => Same( x.Command, command ) ) ?? _all.OfType<RPJob>().FirstOrDefault( x => Same( x.Name, command ) );
 
 	/// <summary>The hand tool by its command. Null if it does not exist.</summary>
-	public static RPTool GetTool( string command ) => string.IsNullOrEmpty( command ) ? null : _all.OfType<RPTool>().FirstOrDefault( x => Same( x.Command, command ) );
+	public static RPTool GetTool( string command )
+	{
+		if ( string.IsNullOrEmpty( command ) ) return null;
+		if ( _all.OfType<RPTool>().FirstOrDefault( x => Same( x.Command, command ) ) is { } tool ) return tool;
+		return Same( command, "pocket" ) ? GetTool( "bag" ) : null; // its older name
+	}
 
 	public static RPJob DefaultJob => GetJob( Config.DefaultJob ) ?? Jobs.FirstOrDefault() ?? _fallback;
 
@@ -101,6 +106,12 @@ public static class WhiteRP
 	{
 		if ( tool is not null )
 		{
+			// The pocket of the servers made before 0.9.0 is now a bag
+			if ( Same( tool.Model, "models/whiterp/pocket.vmdl" ) )
+			{
+				(tool.Model, tool.Icon, tool.Carried, tool.HandAngles) = ("models/whiterp/bag.vmdl", "ui/weapons/whiterp/bag.png", true, default);
+				if ( Same( name, "Pocket" ) ) (name, tool.Help) = ("Bag", "Left click: put away. Right click: take out the last one. R: open the bag.");
+			}
 			tool.Command = (string.IsNullOrWhiteSpace( tool.Command ) ? name : tool.Command).Trim().ToLowerInvariant().Replace( ' ', '_' );
 			Replace<RPTool>( x => x.Command == tool.Command );
 		}
@@ -213,12 +224,16 @@ public static class WhiteRP
 	public static void TakeWeapons( PlayerData cop, PlayerData target ) { if ( target.IsValid() ) RPActions.Confiscate( cop, target ); }
 	public static void GiveWeaponsBack( PlayerData cop, PlayerData target ) { if ( target.IsValid() ) RPActions.GiveBack( cop, target ); }
 
-	/// <summary>Puts what the player aims at in their pocket.</summary>
-	public static bool StoreInPocket( PlayerData ply, RPToolUse use ) => RPPocket.Store( ply, use.Object );
+	/// <summary>Puts what the player aims at in their bag.</summary>
+	public static bool StoreInBag( PlayerData ply, RPToolUse use ) => RPBag.Store( ply, use.Object );
 	/// <summary>Takes out the last object stored.</summary>
-	public static bool TakeFromPocket( PlayerData ply ) => RPPocket.TakeOut( ply );
-	/// <summary>Shows the player what is in their pocket.</summary>
-	public static void OpenPocket( PlayerData ply ) => RPPocket.Open( ply );
+	public static bool TakeFromBag( PlayerData ply ) => RPBag.TakeOut( ply );
+	/// <summary>Shows the player what is in their bag.</summary>
+	public static void OpenBag( PlayerData ply ) => RPBag.Open( ply );
+	// The older names, for the servers made before 0.9.0
+	public static bool StoreInPocket( PlayerData ply, RPToolUse use ) => StoreInBag( ply, use );
+	public static bool TakeFromPocket( PlayerData ply ) => TakeFromBag( ply );
+	public static void OpenPocket( PlayerData ply ) => OpenBag( ply );
 	/// <summary>
 	/// Faster and tougher, then tired. Taking more before the end hurts.
 	/// WhiteRP.TakeDrug( ply, 60, 1.2f, 0.25f, 20 ): 60 seconds, 20 % faster, 25 % less damage, 20 seconds of tiredness.

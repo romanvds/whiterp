@@ -18,6 +18,12 @@
 				}
 			</div>
 		}
+		@if ( RPInterface.Config.MiniMap )
+		{
+			<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
+				<RPMiniMapZoom />
+			</div>
+		}
 		<div class="block" style="background-color: @RPInterface.Config.PanelLightColor">
 			<label class="heading">@RPInterface.L( "ui_keys" )</label>
 			@foreach ( var (action, text) in Keys )
@@ -48,7 +54,7 @@
 	static readonly (string, string)[] Keys =
 	{
 		("RpMenu", "Open the menu"), ("RpActions", "Actions: door, targeted player or yourself"), ("RpLock", "Lock the targeted door"),
-		("RpHelp", "This help"), ("RpYes", "Vote yes"), ("RpNo", "Vote no"), ("Score", "Player list"),
+		("RpMap", "City map"), ("RpHelp", "This help"), ("RpYes", "Vote yes"), ("RpNo", "Vote no"), ("Score", "Player list"),
 		("Use", "Use an object, pick up money"), ("Drop", "Drop your weapon"), ("SpawnMenu", "Build")
 	};
 	static string Usage( RPCommand command ) => $"/{command.Name} " + string.Join( " ", command.Usage.Split( ' ' ).Select( x => RPInterface.L( x ) ) );
