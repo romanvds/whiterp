@@ -12,6 +12,11 @@ public sealed partial class RPWorld : Component, ICleanupEvents
 	[Sync( SyncFlags.FromHost )] public bool Lockdown { get; set; }
 	[Sync( SyncFlags.FromHost )] public NetDictionary<string, string> AgendaTexts { get; set; } = new();
 	[Sync( SyncFlags.FromHost )] public string Announcement { get; set; }
+	/// <summary>
+	/// The settings used for this map: their name, "" if there are none, null while the map loads.
+	/// Somebody who joins during the loading can receive another map name from the engine, and keep it.
+	/// </summary>
+	[Sync( SyncFlags.FromHost )] public string City { get; set; }
 
 	RealTimeUntil _nextLockdown;
 	RealTimeUntil _announcementEnd;

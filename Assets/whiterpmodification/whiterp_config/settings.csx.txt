@@ -111,6 +111,7 @@ c.PrinterMinTime = 100;
 c.PrinterMaxTime = 350;
 c.PrinterOverheat = true;
 c.PrinterOverheatChance = 22;    // one chance out of 22 at each print
+c.PrinterVolume = 0.3f;          // how loud a printer hums, from 0 (silent) to 1
 
 // --- Hunger
 c.HungerMod = true;              // false = no hunger at all

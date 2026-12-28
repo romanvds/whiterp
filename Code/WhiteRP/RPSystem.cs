@@ -34,7 +34,7 @@ public sealed class RPSystem : GameObjectSystem<RPSystem>, ISceneStartup, Global
 		RPHits.Reset();
 		RPAdmin.Load();
 
-		var city = new GameObject( true, "WhiteRP - Ville" );
+		var city = new GameObject( true, "WhiteRP - City" );
 		var world = city.AddComponent<RPWorld>();
 		city.NetworkSpawn( null );
 		world.LoadMap();

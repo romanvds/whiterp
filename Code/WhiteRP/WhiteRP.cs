@@ -3,7 +3,7 @@
 /// </summary>
 public static class WhiteRP
 {
-	public const string Version = "0.7.3";
+	public const string Version = "0.8.0";
 
 	/// <summary>The settings of the server.</summary>
 	public static RPSettings Config { get; private set; } = new();
@@ -196,10 +196,11 @@ public static class WhiteRP
 	public static void PickLock( PlayerData ply, RPToolUse use ) { if ( use.Door.IsValid() ) RPWorld.Current?.Force( ply, use.Door, false, true ); }
 	/// <summary>Rams the door aimed at: police, with a warrant or a wanted owner.</summary>
 	public static void RamDoor( PlayerData ply, RPToolUse use ) { if ( use.Door.IsValid() ) RPWorld.Current?.Force( ply, use.Door, true, true ); }
-	/// <summary>Cracks the keypad aimed at (KeypadCrackTime seconds).</summary>
+	/// <summary>Cracks the keypad aimed at (KeypadCrackTime seconds), or the control panel of a vault.</summary>
 	public static bool CrackKeypad( PlayerData ply, RPToolUse use )
 	{
 		if ( use.Object?.GetComponentInParent<RPKeypad>() is { } keypad ) return keypad.Crack( ply );
+		if ( use.Object?.GetComponentInParent<RPMachinePart>()?.Machine is RPVaultMachine vault ) return vault.Crack( ply );
 		return false;
 	}
 	public static bool Arrest( PlayerData cop, PlayerData target ) => RPActions.TryArrest( cop, target );

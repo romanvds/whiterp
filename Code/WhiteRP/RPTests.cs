@@ -138,6 +138,10 @@ static class RPTests
 			// Maps
 			var area = WhiteRP.Maps.Single( x => x.Name == "emrald.rockford" ).DoorAreas;
 			Check( "map found by ident and by Workshop number", RPMapSetup.Find( "emrald.rockford" ) is { } rockford && RPMapSetup.Find( "3840731227" ) == rockford && RPMapSetup.Find( "workshop://3840731227" ) == rockford && RPMapSetup.Find( "workshop://" ) is null && RPMapSetup.Find( "0" ) is null && RPMapSetup.Find( null ) is null );
+			var city = RPMapSetup.Find( "emrald.rockford" );
+			Check( "lifts and vault of the map", city.Elevators.Count == 2 && city.Elevators.All( x => x.Floors.Count == 2 && x.Doors.Count > 0 ) && city.Vaults.Count == 1 && city.Vaults[0].Plate != Vector3.Zero );
+			Check( "groups of the vault", RPMachine.Allowed( a, new() ) && !RPMachine.Allowed( a, new() { "Police" } ) );
+			Check( "commands to drop a weapon", WhiteRP.Commands.Any( x => x.Name == "drop" ) && WhiteRP.Commands.Any( x => x.Name == "dropweapon" ) );
 			Check( "door areas", area.First( x => x.Contains( new Vector3( -7194, -5380, 60 ) ) ).Locked && area.First( x => x.Contains( new Vector3( -7548, -5178, 60 ) ) ) is { Locked: false, Group: "Police" } && !area.Any( x => x.Contains( Vector3.Zero ) ) && area.All( x => WhiteRP.DoorGroups.Any( g => g.Name == x.Group ) ) );
 
 			// Law board

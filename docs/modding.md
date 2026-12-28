@@ -106,7 +106,7 @@ The second text is a name of your choice, used by `WhiteRP.HookRemove`. `e.Cance
 | Players | `PlayerInitialSpawn` `PlayerSpawn` `PlayerDeath` `PlayerDisconnected` `PlayerSay` `PlayerAfk` `PlayerBack` |
 | Jobs and money | `PlayerSalary` `PlayerCanChangeJob` `PlayerChangedJob` `PlayerCanBuy` `PlayerBought` `MoneyDropped` `PrinterPrinted` `ChequeWritten` |
 | Police and mayor | `PlayerArrested` `PlayerUnArrested` `PlayerWanted` `PlayerUnWanted` `LockdownStarted` `LockdownEnded` |
-| Doors | `DoorBought` `DoorSold` `KeypadOpened` `KeypadRefused` `KeypadCrack` `ButtonPressed` `SecretDoorOpened` |
+| Doors | `DoorBought` `DoorSold` `KeypadOpened` `KeypadRefused` `KeypadCrack` `ButtonPressed` `SecretDoorOpened` `VaultCrack` `VaultOpened` |
 | Objects | `PlayerCanPocket` `LabUsed` `DrugTaken` `LetterWritten` `ToolUsed` |
 | Hitman | `HitRequested` `HitAccepted` `HitCompleted` `HitFailed` |
 
@@ -150,6 +150,8 @@ On some maps doors are only scenery: list their models in `maps.csx` and WhiteRP
 | `Hide` | Map objects to hide |
 | `Jail`, `Spawns` | Jail places, and where each job spawns |
 | `DoorAreas` | A box: every door inside belongs to a group, such as Police |
+| `Elevators` | Lifts of the scenery that really work: doors, buttons and floors |
+| `Vaults` | Round vault doors. `Groups` open them with E, the others need the keypad cracker (`CrackTime` seconds) and the police hears about it (`Alarm`) |
 
 `/pos` shows your position. In game, `/jailpos`, `/setspawn` and `/doorgroup` take priority over this file.
 

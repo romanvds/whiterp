@@ -1,0 +1,21 @@
+Layer0
+{
+	shader "standard.shader"
+
+	F_METALNESS_TEXTURE 1
+	F_AMBIENT_OCCLUSION_TEXTURE 1
+	F_SPECULAR 1
+	F_SELF_ILLUM 1
+	g_flModelTintAmount "0.000"
+	g_vColorTint "[1 1 1 0]"
+	TextureColor "models/whiterp/textures/stunstick_color.png"
+	TextureNormal "models/whiterp/textures/stunstick_normal.png"
+	TextureRoughness "models/whiterp/textures/stunstick_rough.png"
+	TextureMetalness "models/whiterp/textures/stunstick_metal.png"
+	TextureAmbientOcclusion "models/whiterp/textures/stunstick_ao.png"
+	TextureSelfIllumMask "models/whiterp/textures/stunstick_lum.png"
+	g_flSelfIllumBrightness "1.500"
+	g_flSelfIllumAlbedoFactor "1.000"
+	g_vSelfIllumTint "[1 1 1 0]"
+	g_vTexCoordScale "[1.000 1.000]"
+}

@@ -14,36 +14,8 @@
 						remaps = 
 						[
 							{
-								from = "black.vmat"
-								to = "models/whiterp/black.vmat"
-							},
-							{
-								from = "led.vmat"
-								to = "models/whiterp/led.vmat"
-							},
-							{
-								from = "rubber.vmat"
-								to = "models/whiterp/rubber.vmat"
-							},
-							{
-								from = "screen.vmat"
-								to = "models/whiterp/screen.vmat"
-							},
-							{
-								from = "tool_green.vmat"
-								to = "models/whiterp/tool_green.vmat"
-							},
-							{
-								from = "tool_red.vmat"
-								to = "models/whiterp/tool_red.vmat"
-							},
-							{
-								from = "tool_steel.vmat"
-								to = "models/whiterp/tool_steel.vmat"
-							},
-							{
-								from = "tool_yellow.vmat"
-								to = "models/whiterp/tool_yellow.vmat"
+								from = "tool_cracker.vmat"
+								to = "models/whiterp/tool_cracker.vmat"
 							},
 						]
 						use_global_default = false
@@ -83,9 +55,9 @@
 						parent_bone = ""
 						surface_prop = "metal"
 						collision_tags = "solid"
-						origin = [ 0.000, 0.000, 4.000 ]
+						origin = [ 0.000, 0.000, 3.600 ]
 						angles = [ 0.0, 0.0, 0.0 ]
-						dimensions = [ 1.300, 3.300, 12.000 ]
+						dimensions = [ 1.350, 3.300, 12.800 ]
 					},
 				]
 			},
@@ -96,7 +68,7 @@
 					{
 						_class = "PhysicsBodyMarkup"
 						target_body = ""
-						mass_override = 0.5
+						mass_override = 0.8
 					},
 				]
 			},

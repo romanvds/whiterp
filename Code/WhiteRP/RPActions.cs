@@ -318,6 +318,19 @@ public static class RPActions
 		return Arrest( target, cop );
 	}
 
+	/// <summary>The weapon in hand can be dropped. Hand tools cannot.</summary>
+	public static bool CanDrop( Player body ) => body?.GetComponent<PlayerInventory>()?.ActiveWeapon is { CanBeDropped: true } held && held.IsValid() && held is not RPToolWeapon;
+
+	/// <summary>Drops the weapon in hand, with the same rules as the G key.</summary>
+	public static bool DropWeapon( PlayerData ply )
+	{
+		if ( WhiteRP.Body( ply ) is not { } body || !CanDrop( body ) ) { Refuse( ply, L( "You cannot drop this object." ) ); return false; }
+		var inventory = body.GetComponent<PlayerInventory>();
+		var held = inventory.ActiveWeapon;
+		inventory.Drop( held );
+		return !inventory.Weapons.Contains( held );
+	}
+
 	/// <summary>Heals someone, or oneself, with the delay and the amount from the settings.</summary>
 	public static bool Heal( PlayerData medic, PlayerData target )
 	{

@@ -162,6 +162,8 @@ public static class RPCommands
 			RPActions.Notify( target, L( "received", ply.RPName, WhiteRP.FormatMoney( amount ) ), "payments" );
 			RPActions.Report( $"{ply.RPName} gives {amount} to {target.RPName}" );
 		} );
+		foreach ( var name in new[] { "drop", "dropweapon" } )
+			Add( "General", name, "", "Drop your weapon", ( ply, text ) => { if ( Check( ply, true ) ) RPActions.DropWeapon( ply ); } );
 		Add( "Money", "dropmoney", "amount", "Drop money on the ground", ( ply, text ) =>
 		{
 			if ( !Check( ply, true ) || WhiteRP.Body( ply ) is not { } body ) return;

@@ -210,7 +210,43 @@ public sealed class RPPrinter : RPItem
 	internal void Print()
 	{
 		var e = new RPEvent { Name = "PrinterPrinted", Player = Owner, Object = GameObject, Amount = Definition?.PrintAmount ?? 0 };
-		if ( WhiteRP.HookRun( e ) && e.Amount > 0 ) RPShop.SpawnMoney( e.Amount, WorldTransform.PointToWorld( Exit() ), WorldRotation.Angles().yaw + Game.Random.Float( 70, 110 ) );
+		if ( !WhiteRP.HookRun( e ) || e.Amount <= 0 ) return;
+		if ( WhiteRP.Config.PrinterVolume > 0 ) WhiteRP.PlaySound( "sounds/whiterp/printer_cash.vsnd", WorldPosition, WhiteRP.Config.PrinterVolume.Clamp( 0, 1 ) );
+		RPShop.SpawnMoney( e.Amount, WorldTransform.PointToWorld( Exit() ), WorldRotation.Angles().yaw + Game.Random.Float( 70, 110 ) );
+	}
+
+	SoundHandle _hum;
+
+	/// <summary>A soft hum, only heard from up close. Higher when it overheats.</summary>
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		if ( Application.IsDedicatedServer || Application.IsHeadless ) return;
+		var volume = WhiteRP.Config.PrinterVolume.Clamp( 0, 1 );
+		if ( volume <= 0 || Gone || Sound.Listener.Position.Distance( WorldPosition ) > HumRange * 1.2f ) { Silence(); return; }
+		if ( !_hum.IsValid() || _hum.IsStopped )
+		{
+			_hum = Sound.Play( new SoundEvent( "sounds/whiterp/printer_loop.vsnd", 1 ), WorldPosition );
+			if ( !_hum.IsValid() ) return;
+			_hum.Distance = HumRange;
+		}
+		_hum.Position = WorldPosition;
+		_hum.Volume = volume * (Overheating ? 1.5f : 1);
+		_hum.Pitch = Overheating ? 1.35f : 1;
+	}
+
+	const float HumRange = 350;
+
+	void Silence()
+	{
+		if ( _hum.IsValid() ) _hum.Stop( 0.1f );
+		_hum = null;
+	}
+
+	protected override void OnDisabled()
+	{
+		Silence();
+		base.OnDisabled();
 	}
 
 	/// <summary>Where the banknotes come out: PrintOffset, or right in front of the model.</summary>

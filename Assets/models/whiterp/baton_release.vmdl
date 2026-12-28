@@ -14,20 +14,8 @@
 						remaps = 
 						[
 							{
-								from = "black.vmat"
-								to = "models/whiterp/black.vmat"
-							},
-							{
-								from = "rubber.vmat"
-								to = "models/whiterp/rubber.vmat"
-							},
-							{
-								from = "tool_green.vmat"
-								to = "models/whiterp/tool_green.vmat"
-							},
-							{
-								from = "tool_steel.vmat"
-								to = "models/whiterp/tool_steel.vmat"
+								from = "tool_baton_release.vmat"
+								to = "models/whiterp/tool_baton_release.vmat"
 							},
 						]
 						use_global_default = false
@@ -67,9 +55,9 @@
 						parent_bone = ""
 						surface_prop = "metal"
 						collision_tags = "solid"
-						origin = [ 0.000, 0.000, 6.900 ]
+						origin = [ 0.000, 0.000, 6.600 ]
 						angles = [ 0.0, 0.0, 0.0 ]
-						dimensions = [ 1.600, 1.600, 19.400 ]
+						dimensions = [ 1.400, 1.400, 19.400 ]
 					},
 				]
 			},

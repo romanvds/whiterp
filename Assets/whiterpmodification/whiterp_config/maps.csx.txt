@@ -9,6 +9,12 @@
 //    Spawns          new() { ["medic"] = new Vector3( 0, 0, 0 ) }. /setspawn in game comes first
 //    DoorAreas       every door inside the box belongs to the group (Locked = locked at the start).
 //                    The first box that matches wins. /doorgroup in game comes first
+//    Elevators       lifts made from the scenery: E calls the cabin, E inside changes floor.
+//                    Size = inside of the cabin, Floors = middle of its floor at each stop,
+//                    Doors, Buttons, Cabin = scenery models, Groups = who can use it (empty = everybody)
+//    Vaults          round doors that roll aside: Groups open them with E on the Panel, the others need
+//                    the keypad cracker (CrackTime seconds, and the police is warned if Alarm = true)
+//                    Plate = middle of the steel plate that covers the groove once the door is open
 //  Your position in game: type /pos
 //  A map that is not here works too, with its own doors.
 // ============================================================
@@ -27,13 +33,35 @@ WhiteRP.CreateMap( "emrald.rockford", new RPMap
         "gm1_door", "custom_door1", "towdoor", "door14", "pddrdoor1", "cou1door", "villadoor1"
     },
     Hide = new() { "Sea" },          // its script is missing: the water would cover the whole city
-    Jail = new() { new Vector3( -7194, -5480, 10 ), new Vector3( -7130, -5490, 10 ), new Vector3( -7255, -5490, 10 ) },
+    Jail = new() { new Vector3( -7194, -5480, 10 ), new Vector3( -7130, -5490, 10 ), new Vector3( -7255, -5490, 10 ),
+                   new Vector3( -7392, -5560, -1400 ), new Vector3( -7320, -5640, -1400 ), new Vector3( -7464, -5640, -1400 ) },   // the last three: underground
     Spawns = new() { ["police"] = new Vector3( -7620, -5235, 10 ), ["chief"] = new Vector3( -7620, -5235, 10 ), ["medic"] = new Vector3( 100, -5400, 66 ) },
     DoorAreas = new()
     {
         new() { Group = "Police", Locked = true, From = new Vector3( -7250, -5400, 0 ), To = new Vector3( -7150, -5360, 120 ) },   // the cell
+        new() { Group = "Police", Locked = true, From = new Vector3( -7450, -5400, -1420 ), To = new Vector3( -7330, -5360, -1280 ) },   // the underground jail
+        new() { Group = "Police", From = new Vector3( -8600, -6000, -1500 ), To = new Vector3( -7050, -4900, -1200 ) },
         new() { Group = "Police", From = new Vector3( -8600, -6000, -20 ), To = new Vector3( -7050, -4900, 600 ) },
         new() { Group = "Hospital", From = new Vector3( -500, -6650, 0 ), To = new Vector3( 950, -5100, 400 ) },
         new() { Group = "City hall", From = new Vector3( -5500, -5800, 0 ), To = new Vector3( -3600, -4780, 1000 ) }
+    },
+    Elevators = new()
+    {
+        new()
+        {
+            Name = "Jail elevator", Size = new Vector3( 112, 114, 124 ),
+            Doors = new() { "elevator_doora", "elevator_doorb" }, Buttons = new() { "elevator_buttons" },
+            Floors = new() { new() { Name = "Police station", Position = new Vector3( -7400, -5249, 10 ) }, new() { Name = "Jail", Position = new Vector3( -7392, -5117, -1406 ) } }
+        },
+        new()
+        {
+            Name = "City hall elevator", Size = new Vector3( 128, 128, 132 ), Time = 4,
+            Doors = new() { "elevator_door" }, Buttons = new() { "elevator_buttons" }, Cabin = new() { "elevator" },
+            Floors = new() { new() { Name = "Ground floor", Position = new Vector3( -5568, -5312, 64 ) }, new() { Name = "Top floor", Position = new Vector3( -5568, -5312, 720 ) } }
+        }
+    },
+    Vaults = new()
+    {
+        new() { Name = "Bank vault", Door = "falloutdoor", Panel = "consolepanelloadingbay", Roll = new Vector3( -190, 0, 0 ), Plate = new Vector3( -3880, -4092, 65 ), Groups = new() { "Police", "City hall" }, CrackTime = 45, OpenTime = 60 }
     }
 } );

@@ -100,6 +100,8 @@ public class RPSettings
 	public bool PrinterOverheat { get; set; } = true;
 	/// <summary>One chance out of this number, at each print.</summary>
 	public int PrinterOverheatChance { get; set; } = 22;
+	/// <summary>How loud a printer hums, from 0 (silent) to 1.</summary>
+	public float PrinterVolume { get; set; } = 0.3f;
 
 	// Hunger
 	public bool HungerMod { get; set; } = true;

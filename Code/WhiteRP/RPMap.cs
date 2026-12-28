@@ -21,8 +21,12 @@ public class RPMap : RPDefinition
 	public Dictionary<string, Vector3> Spawns { get; set; } = new();
 	/// <summary>Areas whose doors belong to a group. /doorgroup comes first.</summary>
 	public List<RPDoorArea> DoorAreas { get; set; } = new();
+	/// <summary>The lifts, made from the scenery like the doors.</summary>
+	public List<RPElevator> Elevators { get; set; } = new();
+	/// <summary>The vault doors.</summary>
+	public List<RPVault> Vaults { get; set; } = new();
 
-	internal string Signature => $"{Name}|{string.Join( ",", RotatingDoors )}|{string.Join( ",", SlidingDoors )}|{GarageWidth}|{string.Join( ",", Hide )}|{string.Join( ",", DoorAreas.Where( x => x.Locked ).Select( x => $"{x.From} {x.To}" ) )}";
+	internal string Signature => $"{Name}|{string.Join( ",", RotatingDoors )}|{string.Join( ",", SlidingDoors )}|{GarageWidth}|{string.Join( ",", Hide )}|{string.Join( ",", DoorAreas.Where( x => x.Locked ).Select( x => $"{x.From} {x.To}" ) )}|{Json.Serialize( Elevators )}|{Json.Serialize( Vaults )}";
 }
 
 /// <summary>A box between two corners: every door inside belongs to the group.</summary>
@@ -63,7 +67,12 @@ sealed class RPMapSetup
 	string _name;
 	MapInstance _instance;
 
-	public static RPMap Current => Find( Networking.MapName );
+	/// <summary>The lifts and the vaults of the map. Host only.</summary>
+	internal static List<RPMachine> Machines { get; private set; } = new();
+
+	/// <summary>The players use the answer of the host.</summary>
+	public static RPMap Current => Find( MapName );
+	static string MapName => Networking.IsHost ? Networking.MapName : RPWorld.Current?.City;
 
 	/// <summary>The menu says "workshop://123", a server "123": both give 123. 0 = not a Workshop map.</summary>
 	internal static ulong WorkshopNumber( string map )
@@ -83,10 +92,11 @@ sealed class RPMapSetup
 
 	public void Tick( Scene scene )
 	{
-		if ( (_revision == WhiteRP.Revision && _name == Networking.MapName && _instance.IsValid()) || WhiteRP.Revision == 0 || scene.Get<MapInstance>() is not { IsLoaded: true } instance ) return;
-		if ( Networking.IsHost && RPWorld.Current is null ) return;
+		if ( Networking.IsHost && _instance.IsValid() ) foreach ( var machine in Machines ) machine.Tick();
+		if ( (_revision == WhiteRP.Revision && _name == MapName && _instance.IsValid()) || WhiteRP.Revision == 0 || scene.Get<MapInstance>() is not { IsLoaded: true } instance ) return;
+		if ( RPWorld.Current is not { } world || (!Networking.IsHost && world.City is null) ) return;
 		_revision = WhiteRP.Revision;
-		_name = Networking.MapName;
+		_name = MapName;
 		if ( _instance != instance )
 		{
 			// Another map: what was hidden and the doors went away with the old one
@@ -103,6 +113,7 @@ sealed class RPMapSetup
 		}
 
 		var map = Current;
+		if ( Networking.IsHost ) world.City = map?.Name ?? "";
 		var signature = map?.Signature ?? "";
 		if ( signature == (_applied ?? "") ) return;
 		_applied = signature;
@@ -110,6 +121,8 @@ sealed class RPMapSetup
 		foreach ( var go in _hidden ) if ( go.IsValid() ) go.Enabled = true;
 		_hidden.Clear();
 		if ( Networking.IsHost ) foreach ( var door in scene.GetAll<RPMapDoor>().ToArray() ) door.GameObject.Destroy();
+		if ( Networking.IsHost ) foreach ( var part in scene.GetAll<RPMachinePart>().ToArray() ) part.GameObject.Destroy();
+		Machines = new();
 		if ( map is null ) return;
 
 		foreach ( var go in instance.GameObject.GetAllObjects( true ).Where( x => map.Hide.Contains( x.Name, StringComparer.OrdinalIgnoreCase ) ).ToArray() ) Hide( go );
@@ -123,6 +136,9 @@ sealed class RPMapSetup
 			if ( Networking.IsHost ) doors.Add( Build( renderer, sliding, map ) );
 			Hide( renderer.GameObject );
 		}
+		var scenery = RPMachine.Scenery( map, instance.GameObject );
+		if ( Networking.IsHost ) Machines = RPMachine.Build( map, scenery );
+		foreach ( var look in scenery ) Hide( look.GameObject );
 		if ( !Networking.IsHost ) return;
 
 		// Two leaves that touch make a single door
@@ -145,7 +161,7 @@ sealed class RPMapSetup
 			x.Door.GameObject.NetworkSpawn( null );
 		}
 		RPWorld.Current.ApplyDoorSettings();
-		Log.Info( $"[WhiteRP] Map {map.Name}: {doors.Count} doors made from the scenery, {doors.Count( x => x.Door.LinkedDoor.IsValid() ) / 2} of them double." );
+		Log.Info( $"[WhiteRP] Map {map.Name}: {doors.Count} doors made from the scenery, {doors.Count( x => x.Door.LinkedDoor.IsValid() ) / 2} of them double. {Machines.Count} lifts and vaults." );
 	}
 
 	void Hide( GameObject go )

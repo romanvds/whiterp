@@ -1,0 +1,16 @@
+Layer0
+{
+	shader "standard.shader"
+
+	F_METALNESS_TEXTURE 1
+	F_AMBIENT_OCCLUSION_TEXTURE 1
+	F_SPECULAR 1
+	g_flModelTintAmount "0.000"
+	g_vColorTint "[1 1 1 0]"
+	TextureColor "models/whiterp/textures/baton_arrest_color.png"
+	TextureNormal "models/whiterp/textures/baton_arrest_normal.png"
+	TextureRoughness "models/whiterp/textures/baton_arrest_rough.png"
+	TextureMetalness "models/whiterp/textures/baton_arrest_metal.png"
+	TextureAmbientOcclusion "models/whiterp/textures/baton_arrest_ao.png"
+	g_vTexCoordScale "[1.000 1.000]"
+}

@@ -49,6 +49,7 @@
 			("backpack", RPInterface.L( "My pocket ({0}/{1})", Me.RPPocket.Count, RPInterface.Config.PocketSize ), RPInterface.OpenPocket, false),
 			("campaign", "Place an advert", () => RPInterface.Ask( "Advert", "Your message", x => RPInterface.Run( $"/advert {x}" ) ), false)
 		};
+		if ( RPActions.CanDrop( WhiteRP.Body( Me ) ) ) list.Insert( 1, ("move_to_inbox", "Drop your weapon", () => RPInterface.Run( "/drop" ), false) );
 		if ( RPInterface.Config.PocketSize <= 0 ) list.RemoveAll( x => x.Item1 == "backpack" );
 		if ( RPInterface.Config.MaxLetters > 0 )
 		{
